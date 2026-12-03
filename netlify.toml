@@ -1,0 +1,22 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Subdomain routing when custom domains (salon.oddissey.*, gold.oddissey.*, tech.oddissey.*) are attached
+[[redirects]]
+  from = "/*"
+  to = "/salon/:splat"
+  status = 200
+  conditions = { Host = ["salon.*"] }
+
+[[redirects]]
+  from = "/*"
+  to = "/gold/:splat"
+  status = 200
+  conditions = { Host = ["gold.*"] }
+
+[[redirects]]
+  from = "/*"
+  to = "/tech/:splat"
+  status = 200
+  conditions = { Host = ["tech.*"] }
