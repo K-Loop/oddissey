@@ -4,7 +4,7 @@ import Logo from './Logo';
 
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
-  { label: 'Services', href: '#services' },
+  { label: 'Identity', href: '#services' },
   { label: 'About', href: '#about' },
   { label: 'Gallery', href: '#gallery' },
   { label: 'Reviews', href: '#reviews' },

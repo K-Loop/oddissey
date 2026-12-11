@@ -5,7 +5,7 @@ import DivisionSwitcher from './DivisionSwitcher';
 
 const FOOTER_LINKS = [
   { label: 'Home', href: '#home' },
-  { label: 'Services', href: '#services' },
+  { label: 'Identity', href: '#services' },
   { label: 'About', href: '#about' },
   { label: 'Gallery', href: '#gallery' },
   { label: 'Reviews', href: '#reviews' },
@@ -140,7 +140,7 @@ export default function Footer({ onReplayIntro, onNavigateDivision }) {
               </button>
             )}
             <p className="tracking-wide text-[#B8B2A6]">
-              Sharp. Confident. You. <span className="text-[#D4A017]">&hearts;</span>
+              Style. Craft. Legacy. <span className="text-[#D4A017]">&hearts;</span>
             </p>
           </div>
         </div>

@@ -15,7 +15,7 @@ const THEME_CONFIG = {
     light: '#F5D477',
   },
   salon: {
-    tagline: ["Gentleman's", 'Grooming', 'Atelier.'],
+    tagline: ['Style.', 'Craft.', 'Legacy.'],
     monochrome: false,
     accent: '#D4A017',
     light: '#F5D477',
