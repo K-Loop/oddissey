@@ -6,46 +6,35 @@ export default function Hero({ onBookClick }) {
   return (
     <section
       id="home"
-      className="relative min-h-[92vh] flex items-end lg:items-center bg-[#080808] overflow-hidden pt-28 pb-16 lg:pt-32 lg:pb-20"
+      className="relative bg-[#080808] overflow-hidden pt-28 pb-16 sm:pt-32 sm:pb-20"
     >
-      {/* Full-bleed Team in ODDISSEY Branded T-Shirts Backdrop */}
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <img
-          src={teamHeroImg}
-          alt="Oddissey Salon master barbers standing in branded company t-shirts"
-          className="w-full h-full object-cover object-top lg:object-center opacity-85"
-        />
-        {/* Cinematic Dark Gradient for Editorial Readability while keeping all 4 team members visible */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#080808] via-[#080808]/55 to-[#080808]/35" />
-        <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-[#080808]/90 via-[#080808]/35 to-transparent" />
-      </div>
-
       {/* Subtle Ambient Gold Glow */}
       <div
-        className="pointer-events-none absolute left-[10%] bottom-[15%] w-[360px] h-[360px] rounded-full bg-[#D4A017]/12 blur-[130px]"
+        className="pointer-events-none absolute left-1/2 top-24 -translate-x-1/2 w-[520px] h-[320px] rounded-full bg-[#D4A017]/10 blur-[140px]"
         aria-hidden="true"
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full">
-        <div className="max-w-xl text-center lg:text-left">
-          <div className="animate-fade-up inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-[#080808]/75 border border-[#D4A017]/35 backdrop-blur-sm mb-6">
+      <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 w-full">
+        {/* Top Centered Editorial Branding Header (Never Covers Team) */}
+        <div className="text-center max-w-3xl mx-auto">
+          <div className="animate-fade-up inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-[#121212] border border-[#D4A017]/35 mb-5">
             <span className="w-1.5 h-1.5 rounded-full bg-[#F5D477]" />
             <span className="text-[11px] uppercase tracking-[0.28em] text-[#F5D477] font-medium">
               The Oddissey Collective
             </span>
           </div>
 
-          <h1 className="animate-fade-up font-serif text-5xl sm:text-6xl lg:text-7xl xl:text-[78px] font-semibold leading-[1.03] tracking-tight text-white">
+          <h1 className="animate-fade-up font-serif text-5xl sm:text-6xl lg:text-7xl xl:text-[82px] font-semibold leading-[1.03] tracking-tight text-white">
             Style.{' '}
             <span className="text-gold-gradient italic font-medium">Craft.</span>{' '}
             Legacy.
           </h1>
 
-          <p className="animate-fade-up-delay-1 mt-5 text-base sm:text-lg text-[#E5E0D5]/90 leading-relaxed font-light">
+          <p className="animate-fade-up-delay-1 mt-5 text-base sm:text-lg text-[#B8B2A6] max-w-2xl mx-auto leading-relaxed font-light">
             More than a grooming lounge &mdash; a brotherhood of master craftsmen defining modern masculinity through precision, presence, and timeless heritage.
           </p>
 
-          <div className="animate-fade-up-delay-2 mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-4">
+          <div className="animate-fade-up-delay-2 mt-8 flex flex-wrap items-center justify-center gap-4">
             <button
               type="button"
               onClick={() => onBookClick()}
@@ -57,10 +46,27 @@ export default function Hero({ onBookClick }) {
 
             <a
               href="#about"
-              className="inline-flex items-center justify-center px-7 py-3.5 rounded-full border border-[#D4A017]/55 bg-[#080808]/65 backdrop-blur-sm text-white text-sm font-medium tracking-wide hover:border-[#F5D477] hover:text-[#F5D477] transition-all duration-300"
+              className="inline-flex items-center justify-center px-7 py-3.5 rounded-full border border-[#D4A017]/55 bg-[#121212]/75 text-white text-sm font-medium tracking-wide hover:border-[#F5D477] hover:text-[#F5D477] transition-all duration-300"
             >
               Our Brand Story
             </a>
+          </div>
+        </div>
+
+        {/* Unobstructed Framed Editorial Team Showcase */}
+        <div className="animate-subtle-zoom mt-12 relative rounded-2xl sm:rounded-3xl overflow-hidden border border-[#D4A017]/30 bg-[#121212] shadow-[0_24px_70px_rgba(0,0,0,0.85)]">
+          <img
+            src={teamHeroImg}
+            alt="Oddissey Salon master barbers standing in branded company t-shirts"
+            className="w-full h-[280px] sm:h-[400px] lg:h-[500px] object-cover object-top"
+          />
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#080808]/85 via-[#080808]/35 to-transparent"
+            aria-hidden="true"
+          />
+          <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-center justify-between gap-2 text-[11px] uppercase tracking-[0.22em] text-[#F5D477]/90">
+            <span>Oddissey Master Collective</span>
+            <span className="text-[#B8B2A6]">Style &bull; Craft &bull; Legacy</span>
           </div>
         </div>
       </div>
