@@ -1,30 +1,27 @@
 import React from 'react';
 
 function getDivisionHref(target) {
-  if (typeof window === 'undefined') return target === 'intro' ? '/' : `/${target}/`;
+  if (typeof window === 'undefined') return `/${target}/`;
   const { hostname, protocol } = window.location;
 
   if (hostname === 'localhost' || hostname === '127.0.0.1') {
-    const portMap = { intro: 5173, salon: 5174, gold: 5175, tech: 5176 };
+    const portMap = { salon: 5174, gold: 5175, tech: 5176 };
     const currentPort = window.location.port;
     if (currentPort && currentPort !== '4173' && currentPort !== '8888') {
       return `http://${hostname}:${portMap[target]}`;
     }
-    return target === 'intro' ? '/' : `/${target}/`;
+    return `/${target}/`;
   }
 
   if (!hostname.endsWith('netlify.app')) {
     const rootDomain = hostname.replace(/^(www|salon|gold|tech)\./, '');
-    return target === 'intro'
-      ? `${protocol}//${rootDomain}`
-      : `${protocol}//${target}.${rootDomain}`;
+    return `${protocol}//${target}.${rootDomain}`;
   }
 
-  return target === 'intro' ? '/' : `/${target}/`;
+  return `/${target}/`;
 }
 
 const SITES = [
-  { id: 'intro', label: 'Oddissey Hub' },
   { id: 'salon', label: 'Salon' },
   { id: 'gold', label: 'Gold' },
   { id: 'tech', label: 'Tech' },

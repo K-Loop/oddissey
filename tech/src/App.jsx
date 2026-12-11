@@ -1,7 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import Lenis from 'lenis';
-import CinematicIntro from './components/CinematicIntro';
 import RouteTransitionLoader from './components/RouteTransitionLoader';
 import ScrollProgressBar from './components/ScrollProgressBar';
 import Navbar from './components/Navbar';
@@ -17,14 +16,9 @@ import EcommercePage from './components/EcommercePage';
 import ServicePage from './components/ServicePage';
 
 export default function App() {
-  const [activePage, setActivePage] = useState('home'); // 'home' | 'store' | 'service'
+  const [activePage, setActivePage] = useState('home');
   const [repairOpen, setRepairOpen] = useState(false);
   const [repairService, setRepairService] = useState('');
-  const [showIntro, setShowIntro] = useState(() => {
-    const params = new URLSearchParams(window.location.search);
-    return params.get('skip') !== '1';
-  });
-  const [introKey, setIntroKey] = useState(0);
   const [routeTarget, setRouteTarget] = useState(null);
   const [bag, setBag] = useState([]);
 
@@ -46,15 +40,6 @@ export default function App() {
       cancelAnimationFrame(rafId);
       lenis.destroy();
     };
-  }, []);
-
-  const finishIntro = useCallback(() => {
-    setShowIntro(false);
-  }, []);
-
-  const replayIntro = useCallback(() => {
-    setIntroKey((k) => k + 1);
-    setShowIntro(true);
   }, []);
 
   const openRepairModal = (label = 'Laptop Diagnostics & Repair') => {
@@ -130,17 +115,6 @@ export default function App() {
     <div className="min-h-screen bg-[#050505] text-white font-['Plus_Jakarta_Sans',sans-serif]">
       <ScrollProgressBar monochrome />
 
-      <AnimatePresence mode="wait">
-        {showIntro && (
-          <CinematicIntro
-            key={introKey}
-            theme="tech"
-            onComplete={finishIntro}
-            onSkip={finishIntro}
-          />
-        )}
-      </AnimatePresence>
-
       <Navbar
         activePage={activePage}
         bagCount={bagCount}
@@ -183,7 +157,6 @@ export default function App() {
 
       <Footer
         onBookRepair={() => navigatePage('service')}
-        onReplayIntro={replayIntro}
         onNavigateDivision={handleDivisionNavigate}
       />
 

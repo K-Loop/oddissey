@@ -20,7 +20,7 @@ const SOCIALS = [
   { name: 'LinkedIn', href: 'https://linkedin.com', icon: FaLinkedinIn },
 ];
 
-export default function Footer({ onReplayIntro, onNavigateDivision }) {
+export default function Footer({ onNavigateDivision }) {
   return (
     <footer className="bg-[#050505] border-t border-[#D4AF37]/20 pt-16 pb-8">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
@@ -110,15 +110,6 @@ export default function Footer({ onReplayIntro, onNavigateDivision }) {
           <p>&copy; {new Date().getFullYear()} Oddissey Gold Exchange. All rights reserved.</p>
           <DivisionSwitcher current="gold" onNavigate={onNavigateDivision} />
           <div className="flex items-center gap-4">
-            {onReplayIntro && (
-              <button
-                type="button"
-                onClick={onReplayIntro}
-                className="text-xs text-[#E5C46B] hover:underline cursor-pointer"
-              >
-                Replay Intro
-              </button>
-            )}
             <p>Obsidian &amp; Precious Metals Standard</p>
           </div>
         </div>

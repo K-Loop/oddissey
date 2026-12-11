@@ -49,7 +49,7 @@ const SOCIALS = [
   },
 ];
 
-export default function Footer({ onReplayIntro, onNavigateDivision }) {
+export default function Footer({ onNavigateDivision }) {
   return (
     <footer className="bg-[#080808] border-t border-[#D4A017]/15 pt-14 pb-8">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
@@ -130,15 +130,6 @@ export default function Footer({ onReplayIntro, onNavigateDivision }) {
           <p>&copy; {new Date().getFullYear()} Oddissey Salon. All rights reserved.</p>
           <DivisionSwitcher current="salon" onNavigate={onNavigateDivision} />
           <div className="flex items-center gap-4">
-            {onReplayIntro && (
-              <button
-                type="button"
-                onClick={onReplayIntro}
-                className="text-xs text-[#F5D477] hover:underline cursor-pointer"
-              >
-                Replay Intro
-              </button>
-            )}
             <p className="tracking-wide text-[#B8B2A6]">
               Style. Craft. Legacy. <span className="text-[#D4A017]">&hearts;</span>
             </p>
