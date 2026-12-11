@@ -1,5 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import Lenis from 'lenis';
+import CinematicIntro from './components/CinematicIntro';
 import RouteTransitionLoader from './components/RouteTransitionLoader';
 import ScrollProgressBar from './components/ScrollProgressBar';
 import Navbar from './components/Navbar';
@@ -16,6 +18,11 @@ import Footer from './components/Footer';
 
 export default function App() {
   const [selectedService, setSelectedService] = useState('Sell Old Gold');
+  const [showIntro, setShowIntro] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('skip') !== '1';
+  });
+  const [introKey, setIntroKey] = useState(0);
   const [routeTarget, setRouteTarget] = useState(null);
   const lenisRef = useRef(null);
 
@@ -38,6 +45,15 @@ export default function App() {
       cancelAnimationFrame(rafId);
       lenis.destroy();
     };
+  }, []);
+
+  const finishIntro = useCallback(() => {
+    setShowIntro(false);
+  }, []);
+
+  const replayIntro = useCallback(() => {
+    setIntroKey((k) => k + 1);
+    setShowIntro(true);
   }, []);
 
   const scrollToValuation = (serviceTitle = 'Sell Old Gold') => {
@@ -63,6 +79,17 @@ export default function App() {
     <div className="min-h-screen bg-[#050505] text-white font-['Plus_Jakarta_Sans',sans-serif]">
       <ScrollProgressBar />
 
+      <AnimatePresence mode="wait">
+        {showIntro && (
+          <CinematicIntro
+            key={introKey}
+            theme="gold"
+            onComplete={finishIntro}
+            onSkip={finishIntro}
+          />
+        )}
+      </AnimatePresence>
+
       <Navbar onEnquireClick={() => scrollToValuation('Sell Old Gold')} />
 
       <main>
@@ -77,7 +104,10 @@ export default function App() {
         <FAQ />
       </main>
 
-      <Footer onNavigateDivision={handleDivisionNavigate} />
+      <Footer
+        onReplayIntro={replayIntro}
+        onNavigateDivision={handleDivisionNavigate}
+      />
 
       <RouteTransitionLoader
         isVisible={Boolean(routeTarget)}

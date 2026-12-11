@@ -12,7 +12,7 @@ const FOOTER_LINKS = [
   { label: 'FAQ', href: '#faq' },
 ];
 
-export default function Footer({ onBookRepair, onNavigateDivision }) {
+export default function Footer({ onBookRepair, onReplayIntro, onNavigateDivision }) {
   return (
     <footer className="bg-[#050505] border-t border-white/10 pt-12 pb-8 text-white">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
@@ -71,6 +71,15 @@ export default function Footer({ onBookRepair, onNavigateDivision }) {
           <p>&copy; {new Date().getFullYear()} Oddissey Tech. All rights reserved.</p>
           <DivisionSwitcher current="tech" monochrome onNavigate={onNavigateDivision} />
           <div className="flex items-center gap-5">
+            {onReplayIntro && (
+              <button
+                type="button"
+                onClick={onReplayIntro}
+                className="text-white hover:underline cursor-pointer"
+              >
+                Replay Intro
+              </button>
+            )}
             <button
               type="button"
               onClick={onBookRepair}

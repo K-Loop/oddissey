@@ -2,25 +2,6 @@
   command = "npm run build"
   publish = "dist"
 
-# Subdomain routing when custom domains (salon.oddissey.*, gold.oddissey.*, tech.oddissey.*) are attached
-[[redirects]]
-  from = "/*"
-  to = "/salon/:splat"
-  status = 200
-  conditions = { Host = ["salon.*"] }
-
-[[redirects]]
-  from = "/*"
-  to = "/gold/:splat"
-  status = 200
-  conditions = { Host = ["gold.*"] }
-
-[[redirects]]
-  from = "/*"
-  to = "/tech/:splat"
-  status = 200
-  conditions = { Host = ["tech.*"] }
-
 # Ensure /salon, /gold, /tech always resolve with trailing slash for relative assets
 [[redirects]]
   from = "/salon"
@@ -40,8 +21,21 @@
   status = 301
   force = true
 
-# Default root redirect to /salon/
+# Subdomain routing when custom domains (salon.oddissey.*, gold.oddissey.*, tech.oddissey.*) are attached
 [[redirects]]
-  from = "/"
-  to = "/salon/"
-  status = 302
+  from = "/*"
+  to = "/salon/:splat"
+  status = 200
+  conditions = { Host = ["salon.*"] }
+
+[[redirects]]
+  from = "/*"
+  to = "/gold/:splat"
+  status = 200
+  conditions = { Host = ["gold.*"] }
+
+[[redirects]]
+  from = "/*"
+  to = "/tech/:splat"
+  status = 200
+  conditions = { Host = ["tech.*"] }
