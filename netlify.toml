@@ -2,6 +2,25 @@
   command = "npm run build"
   publish = "dist"
 
+# Ensure /salon, /gold, /tech always resolve with trailing slash for relative assets
+[[redirects]]
+  from = "/salon"
+  to = "/salon/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/gold"
+  to = "/gold/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/tech"
+  to = "/tech/"
+  status = 301
+  force = true
+
 # Subdomain routing when custom domains (salon.oddissey.*, gold.oddissey.*, tech.oddissey.*) are attached
 [[redirects]]
   from = "/*"
