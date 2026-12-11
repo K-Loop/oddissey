@@ -6,7 +6,7 @@ import { HiArrowRight } from 'react-icons/hi';
 import AnimatedOddisseyLogo from './AnimatedOddisseyLogo';
 import { buildWhatsAppUrl } from './Navbar';
 
-export default function Hero({ onBookRepair }) {
+export default function Hero({ onOpenStore, onOpenService }) {
   const heroRef = useRef(null);
 
   useEffect(() => {
@@ -62,13 +62,14 @@ export default function Hero({ onBookRepair }) {
           </p>
 
           <div className="split-hero-left mt-8 flex flex-wrap items-center gap-3.5">
-            <a
-              href="#electronics"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-[#050505] text-sm font-semibold hover:bg-[#E5E4E2] hover:-translate-y-0.5 transition-all duration-300"
+            <button
+              type="button"
+              onClick={onOpenStore}
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-[#050505] text-sm font-semibold hover:bg-[#E5E4E2] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
             >
-              <span>Browse Electronics</span>
+              <span>Open Store (Black)</span>
               <HiArrowRight className="w-4 h-4" />
-            </a>
+            </button>
 
             <a
               href={buildWhatsAppUrl('Hello Oddissey Tech! I want to enquire about TVs, Cabinets, Speakers or Electronics.')}
@@ -122,10 +123,10 @@ export default function Hero({ onBookRepair }) {
           <div className="split-hero-right mt-8 flex flex-wrap items-center gap-3.5">
             <button
               type="button"
-              onClick={() => onBookRepair('Laptop Diagnostics & Repair')}
+              onClick={onOpenService}
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#050505] text-white text-sm font-semibold hover:bg-[#222222] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
             >
-              <span>Book Laptop Repair</span>
+              <span>Open Service Page (White)</span>
               <HiArrowRight className="w-4 h-4" />
             </button>
 
