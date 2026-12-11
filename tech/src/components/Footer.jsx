@@ -2,6 +2,7 @@ import React from 'react';
 import { FaGithub, FaInstagram, FaLinkedinIn, FaYoutube } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import { TechAlckLogo } from './Navbar';
+import DivisionSwitcher from './DivisionSwitcher';
 
 const FOOTER_LINKS = [
   { label: 'Home', href: '#home' },
@@ -20,7 +21,7 @@ const SOCIALS = [
   { name: 'Instagram', href: 'https://instagram.com', icon: FaInstagram },
 ];
 
-export default function Footer({ onContactClick, onReplayIntro }) {
+export default function Footer({ onContactClick, onReplayIntro, onNavigateDivision }) {
   return (
     <footer className="bg-[#050505] border-t border-white/10 pt-12 pb-8">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
@@ -58,8 +59,9 @@ export default function Footer({ onContactClick, onReplayIntro }) {
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#A7A9AC]">
+        <div className="pt-6 flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-[#A7A9AC]">
           <p>&copy; {new Date().getFullYear()} Oddissey Tech. All rights reserved.</p>
+          <DivisionSwitcher current="tech" monochrome onNavigate={onNavigateDivision} />
           <div className="flex items-center gap-5">
             {onReplayIntro && (
               <button

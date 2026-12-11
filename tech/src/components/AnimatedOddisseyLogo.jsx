@@ -17,7 +17,8 @@ export default function AnimatedOddisseyLogo({
   onClick,
 }) {
   const sweepRef = useRef(null);
-  const ringRef = useRef(null);
+  const outerRingRef = useRef(null);
+  const innerRingRef = useRef(null);
   const prefersReduced =
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,28 +33,40 @@ export default function AnimatedOddisseyLogo({
           { xPercent: -150, opacity: 0 },
           {
             xPercent: 220,
-            opacity: 0.75,
-            duration: 1.4,
-            delay: 0.35,
+            opacity: 0.8,
+            duration: 1.35,
+            delay: 0.3,
             ease: 'power2.inOut',
             repeat: -1,
-            repeatDelay: 5.5,
+            repeatDelay: 5.0,
           }
         );
       }
 
-      if (variant === 'hero' && sweepRef.current) {
-        gsap.fromTo(
-          sweepRef.current,
-          { xPercent: -160, opacity: 0 },
-          {
-            xPercent: 220,
-            opacity: 0.85,
-            duration: 1.35,
-            delay: 0.45,
-            ease: 'power2.inOut',
-          }
-        );
+      if (variant === 'hero') {
+        if (sweepRef.current) {
+          gsap.fromTo(
+            sweepRef.current,
+            { xPercent: -160, opacity: 0 },
+            {
+              xPercent: 220,
+              opacity: 0.85,
+              duration: 1.4,
+              delay: 0.4,
+              ease: 'power2.inOut',
+              repeat: -1,
+              repeatDelay: 6.5,
+            }
+          );
+        }
+        if (outerRingRef.current) {
+          gsap.to(outerRingRef.current, {
+            rotation: 360,
+            duration: 28,
+            repeat: -1,
+            ease: 'none',
+          });
+        }
       }
 
       if (variant === 'footer' && sweepRef.current) {
@@ -62,22 +75,32 @@ export default function AnimatedOddisseyLogo({
           { xPercent: -150, opacity: 0 },
           {
             xPercent: 220,
-            opacity: 0.6,
-            duration: 1.8,
+            opacity: 0.65,
+            duration: 1.75,
             ease: 'power1.inOut',
             repeat: -1,
-            repeatDelay: 3.8,
+            repeatDelay: 3.5,
           }
         );
       }
 
-      if (variant === 'loader' && ringRef.current) {
-        gsap.to(ringRef.current, {
-          rotation: 360,
-          duration: 1.5,
-          repeat: -1,
-          ease: 'none',
-        });
+      if (variant === 'loader') {
+        if (outerRingRef.current) {
+          gsap.to(outerRingRef.current, {
+            rotation: 360,
+            duration: 1.8,
+            repeat: -1,
+            ease: 'none',
+          });
+        }
+        if (innerRingRef.current) {
+          gsap.to(innerRingRef.current, {
+            rotation: -360,
+            duration: 2.6,
+            repeat: -1,
+            ease: 'none',
+          });
+        }
       }
     });
 
@@ -94,21 +117,62 @@ export default function AnimatedOddisseyLogo({
 
   const resolvedSize = sizeClass || defaultSizes[variant] || 'w-9 h-9';
   const colorTone = monochrome ? 'brightness-150 saturate-0' : '';
+  const ringStroke = monochrome ? '#E5E4E2' : '#D4AF37';
+  const ringAccent = monochrome ? '#FFFFFF' : '#F5D477';
 
   if (variant === 'loader') {
     return (
       <div className={`relative inline-flex items-center justify-center ${className}`}>
         <div
-          className="pointer-events-none absolute -inset-4 rounded-full bg-[#D4AF37]/15 blur-xl"
+          className="pointer-events-none absolute -inset-6 rounded-full blur-2xl opacity-30"
+          style={{ backgroundColor: ringStroke }}
           aria-hidden="true"
         />
-        <div
-          ref={ringRef}
-          className="pointer-events-none absolute -inset-2.5 rounded-full border border-[#D4AF37]/20 border-t-[#F5D477] border-r-[#D4AF37]/60"
+        {/* Outer rotating precision SVG ring */}
+        <svg
+          ref={outerRingRef}
+          viewBox="0 0 140 140"
+          className="pointer-events-none absolute -inset-4 w-[calc(100%+2rem)] h-[calc(100%+2rem)]"
+          fill="none"
           aria-hidden="true"
-        />
+        >
+          <circle
+            cx="70"
+            cy="70"
+            r="66"
+            stroke={ringStroke}
+            strokeOpacity="0.22"
+            strokeWidth="1"
+          />
+          <path
+            d="M70 4 A66 66 0 0 1 136 70"
+            stroke={ringAccent}
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
+
+        {/* Counter-rotating dashed inner ring */}
+        <svg
+          ref={innerRingRef}
+          viewBox="0 0 120 120"
+          className="pointer-events-none absolute -inset-1.5 w-[calc(100%+0.75rem)] h-[calc(100%+0.75rem)]"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle
+            cx="60"
+            cy="60"
+            r="56"
+            stroke={ringStroke}
+            strokeOpacity="0.35"
+            strokeWidth="1"
+            strokeDasharray="3 7"
+          />
+        </svg>
+
         <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
+          initial={{ opacity: 0, scale: 0.88 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.45, ease: 'easeOut' }}
           className={`relative overflow-hidden rounded-full ${resolvedSize}`}
@@ -126,7 +190,7 @@ export default function AnimatedOddisseyLogo({
   if (variant === 'section') {
     return (
       <motion.div
-        initial={{ opacity: 0, scale: 0.88 }}
+        initial={{ opacity: 0, scale: 0.86 }}
         whileInView={{ opacity: 1, scale: 1 }}
         viewport={{ once: true, amount: 0.4 }}
         transition={{ duration: 0.75, ease: 'easeOut' }}
@@ -135,14 +199,15 @@ export default function AnimatedOddisseyLogo({
             gsap.fromTo(
               sweepRef.current,
               { xPercent: -150, opacity: 0 },
-              { xPercent: 220, opacity: 0.8, duration: 1.25, ease: 'power2.inOut' }
+              { xPercent: 220, opacity: 0.85, duration: 1.25, ease: 'power2.inOut' }
             );
           }
         }}
         className={`relative inline-flex items-center justify-center overflow-hidden rounded-full ${resolvedSize} ${className}`}
       >
         <div
-          className="pointer-events-none absolute inset-0 rounded-full bg-[#D4AF37]/10 blur-md"
+          className="pointer-events-none absolute inset-0 rounded-full blur-md opacity-20"
+          style={{ backgroundColor: ringStroke }}
           aria-hidden="true"
         />
         <img
@@ -152,7 +217,7 @@ export default function AnimatedOddisseyLogo({
         />
         <div
           ref={sweepRef}
-          className="pointer-events-none absolute inset-y-0 w-8 -skew-x-12 bg-gradient-to-r from-transparent via-[#F5D477]/50 to-transparent opacity-0"
+          className="pointer-events-none absolute inset-y-0 w-8 -skew-x-12 bg-gradient-to-r from-transparent via-[#F5D477]/55 to-transparent opacity-0"
           aria-hidden="true"
         />
       </motion.div>
@@ -165,37 +230,59 @@ export default function AnimatedOddisseyLogo({
         initial={{ opacity: 0, scale: 0.88 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.9, ease: 'easeOut' }}
-        className={`relative inline-flex items-center justify-center overflow-hidden rounded-full ${resolvedSize} ${className}`}
+        className={`relative inline-flex items-center justify-center ${resolvedSize} ${className}`}
       >
         <div
-          className="pointer-events-none absolute -inset-3 rounded-full bg-[#D4AF37]/15 blur-xl"
+          className="pointer-events-none absolute -inset-4 rounded-full bg-[#D4AF37]/15 blur-xl"
           aria-hidden="true"
         />
-        <img
-          src={oddisseyLogo}
-          alt="ODDISSEY Official Emblem"
-          className={`relative w-full h-full object-contain mix-blend-lighten drop-shadow-[0_0_24px_rgba(212,175,55,0.28)] ${colorTone}`}
-        />
-        <div
-          ref={sweepRef}
-          className="pointer-events-none absolute inset-y-0 w-10 -skew-x-12 bg-gradient-to-r from-transparent via-[#F5D477]/50 to-transparent opacity-0"
+        <svg
+          ref={outerRingRef}
+          viewBox="0 0 120 120"
+          className="pointer-events-none absolute -inset-3 w-[calc(100%+1.5rem)] h-[calc(100%+1.5rem)] opacity-60"
+          fill="none"
           aria-hidden="true"
-        />
+        >
+          <circle
+            cx="60"
+            cy="60"
+            r="56"
+            stroke={ringStroke}
+            strokeOpacity="0.35"
+            strokeWidth="0.9"
+            strokeDasharray="2 6"
+          />
+        </svg>
+        <div className="relative w-full h-full overflow-hidden rounded-full">
+          <img
+            src={oddisseyLogo}
+            alt="ODDISSEY Official Emblem"
+            className={`relative w-full h-full object-contain mix-blend-lighten drop-shadow-[0_0_24px_rgba(212,175,55,0.28)] ${colorTone}`}
+          />
+          <div
+            ref={sweepRef}
+            className="pointer-events-none absolute inset-y-0 w-10 -skew-x-12 bg-gradient-to-r from-transparent via-[#F5D477]/55 to-transparent opacity-0"
+            aria-hidden="true"
+          />
+        </div>
       </motion.div>
     );
   }
 
-  // 'navbar' or 'footer'
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.92 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
-      whileHover={{ scale: 1.06 }}
+      whileHover={{ scale: 1.07 }}
       whileTap={{ scale: 0.96 }}
       onClick={onClick}
       className={`group/logo relative inline-flex items-center justify-center overflow-hidden rounded-full transition-all duration-300 ${
-        scrolled ? 'ring-1 ring-[#D4AF37]/30 shadow-[0_0_16px_rgba(212,175,55,0.2)]' : ''
+        scrolled
+          ? monochrome
+            ? 'ring-1 ring-white/30 shadow-[0_0_14px_rgba(255,255,255,0.16)]'
+            : 'ring-1 ring-[#D4AF37]/35 shadow-[0_0_16px_rgba(212,175,55,0.22)]'
+          : ''
       } ${resolvedSize} ${className}`}
     >
       <img
@@ -205,7 +292,7 @@ export default function AnimatedOddisseyLogo({
       />
       <div
         ref={sweepRef}
-        className="pointer-events-none absolute inset-y-0 w-7 -skew-x-12 bg-gradient-to-r from-transparent via-[#F5D477]/55 to-transparent opacity-0 group-hover/logo:opacity-90"
+        className="pointer-events-none absolute inset-y-0 w-7 -skew-x-12 bg-gradient-to-r from-transparent via-[#F5D477]/60 to-transparent opacity-0 group-hover/logo:opacity-95"
         aria-hidden="true"
       />
     </motion.div>

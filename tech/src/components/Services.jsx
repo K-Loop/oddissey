@@ -74,8 +74,9 @@ export default function Services({ onSelectService }) {
                 whileHover={{ y: -5 }}
                 className="group text-center flex flex-col items-center rounded-2xl bg-[#111111] border border-white/12 hover:border-white/45 p-6 sm:p-7 transition-all duration-300 shadow-[0_12px_30px_rgba(0,0,0,0.55)] cursor-pointer"
               >
-                <div className="w-12 h-12 rounded-xl bg-[#171717] border border-white/15 group-hover:border-white/50 flex items-center justify-center text-[#E5E4E2] group-hover:text-white transition-colors mb-5">
-                  <Icon className="w-5 h-5" />
+                <div className="relative w-12 h-12 rounded-xl bg-[#171717] border border-white/15 group-hover:border-white/50 flex items-center justify-center text-[#E5E4E2] group-hover:text-white transition-colors mb-5">
+                  <div className="pointer-events-none absolute -inset-1 rounded-xl border border-dashed border-white/0 group-hover:border-white/40 group-hover:rotate-45 transition-all duration-500" />
+                  <Icon className="w-5 h-5 group-hover:scale-110 transition-transform duration-300" />
                 </div>
                 <h3 className="text-base font-semibold text-white">
                   {service.title}

@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import Lenis from 'lenis';
 import CinematicIntro from './components/CinematicIntro';
+import RouteTransitionLoader from './components/RouteTransitionLoader';
+import ScrollProgressBar from './components/ScrollProgressBar';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Services from './components/Services';
@@ -14,16 +16,15 @@ import FAQ from './components/FAQ';
 import Footer from './components/Footer';
 import ActionModal from './components/ActionModal';
 
-const INTRO_KEY = 'oddissey_tech_intro_seen';
-
 export default function App() {
-  const [modalMode, setModalMode] = useState(null); // 'enquiry' | 'demo' | null
+  const [modalMode, setModalMode] = useState(null);
   const [modalContext, setModalContext] = useState('');
   const [showIntro, setShowIntro] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('skip') !== '1';
   });
   const [introKey, setIntroKey] = useState(0);
+  const [routeTarget, setRouteTarget] = useState(null);
 
   useEffect(() => {
     const lenis = new Lenis({
@@ -46,11 +47,6 @@ export default function App() {
   }, []);
 
   const finishIntro = useCallback(() => {
-    try {
-      sessionStorage.setItem(INTRO_KEY, 'true');
-    } catch {
-      // Ignore storage restrictions
-    }
     setShowIntro(false);
   }, []);
 
@@ -64,12 +60,22 @@ export default function App() {
     setModalMode('enquiry');
   };
 
+  const handleDivisionNavigate = (label, url) => {
+    setRouteTarget(label);
+    setTimeout(() => {
+      window.location.href = url;
+    }, 900);
+  };
+
   return (
     <div className="min-h-screen bg-[#050505] text-white font-['Plus_Jakarta_Sans',sans-serif]">
+      <ScrollProgressBar monochrome />
+
       <AnimatePresence mode="wait">
         {showIntro && (
           <CinematicIntro
             key={introKey}
+            theme="tech"
             onComplete={finishIntro}
             onSkip={finishIntro}
           />
@@ -92,12 +98,19 @@ export default function App() {
       <Footer
         onContactClick={() => openEnquiry('Enterprise Consultation')}
         onReplayIntro={replayIntro}
+        onNavigateDivision={handleDivisionNavigate}
       />
 
       <ActionModal
         mode={modalMode}
         contextLabel={modalContext}
         onClose={() => setModalMode(null)}
+      />
+
+      <RouteTransitionLoader
+        isVisible={Boolean(routeTarget)}
+        label={routeTarget ? `Switching to Oddissey ${routeTarget}...` : ''}
+        monochrome
       />
     </div>
   );

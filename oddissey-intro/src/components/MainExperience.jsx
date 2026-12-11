@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { FaCoins, FaCut, FaMicrochip } from 'react-icons/fa';
 import { HiArrowRight, HiRefresh } from 'react-icons/hi';
 import AnimatedOddisseyLogo from './AnimatedOddisseyLogo';
+import RouteTransitionLoader from './RouteTransitionLoader';
+import ScrollProgressBar from './ScrollProgressBar';
 
 function resolveDivisionUrl(subdomain, envUrl, localPort) {
   if (envUrl) return envUrl;
@@ -9,7 +12,6 @@ function resolveDivisionUrl(subdomain, envUrl, localPort) {
 
   const { hostname, protocol } = window.location;
 
-  // Local Vite dev servers (when running each app on its own port)
   if (hostname === 'localhost' || hostname === '127.0.0.1') {
     const currentPort = window.location.port;
     if (currentPort && currentPort !== '4173' && currentPort !== '8888') {
@@ -18,13 +20,11 @@ function resolveDivisionUrl(subdomain, envUrl, localPort) {
     return `/${subdomain}/`;
   }
 
-  // Custom domain (e.g. oddissey.com / www.oddissey.com -> salon.oddissey.com)
   if (!hostname.endsWith('netlify.app')) {
     const rootDomain = hostname.replace(/^www\./, '');
     return `${protocol}//${subdomain}.${rootDomain}`;
   }
 
-  // Default Netlify *.netlify.app subpath routing (/salon/, /gold/, /tech/)
   return `/${subdomain}/`;
 }
 
@@ -35,6 +35,8 @@ const DIVISIONS = [
     domainLabel: 'salon.oddissey',
     tag: "Men's Luxury Grooming",
     summary: 'Precision fades, bespoke beard sculpting, and royal hot-towel rituals.',
+    icon: FaCut,
+    monochrome: false,
     getUrl: () =>
       resolveDivisionUrl('salon', import.meta.env.VITE_SALON_URL, 5174),
   },
@@ -44,6 +46,8 @@ const DIVISIONS = [
     domainLabel: 'gold.oddissey',
     tag: 'Precious Metals Exchange',
     summary: 'Certified non-destructive XRF purity valuation and instant settlement.',
+    icon: FaCoins,
+    monochrome: false,
     getUrl: () =>
       resolveDivisionUrl('gold', import.meta.env.VITE_GOLD_URL, 5175),
   },
@@ -53,6 +57,8 @@ const DIVISIONS = [
     domainLabel: 'tech.oddissey',
     tag: 'Digital & AI Engineering',
     summary: 'Scalable cloud architecture, mobile apps, and intelligent enterprise systems.',
+    icon: FaMicrochip,
+    monochrome: true,
     getUrl: () =>
       resolveDivisionUrl('tech', import.meta.env.VITE_TECH_URL, 5176),
   },
@@ -73,17 +79,19 @@ export default function MainExperience({ onReplayIntro }) {
     const targetUrl = div.getUrl();
     setTimeout(() => {
       window.location.href = targetUrl;
-    }, 850);
+    }, 950);
   };
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.9, ease: 'easeOut' }}
+      transition={{ duration: 0.8, ease: 'easeOut' }}
       className="min-h-screen bg-[#080808] text-white flex flex-col justify-between"
     >
-      {/* 1. Navbar Logo (scroll-reactive + shimmer + hover glow) */}
+      <ScrollProgressBar />
+
+      {/* Navbar */}
       <header
         className={`sticky top-0 z-40 transition-all duration-500 ${
           scrolled
@@ -110,7 +118,7 @@ export default function MainExperience({ onReplayIntro }) {
         </div>
       </header>
 
-      {/* 2. Hero Logo & Divisions Gateway */}
+      {/* Hero & Divisions Gateway */}
       <main id="top" className="flex-1 py-16 sm:py-24">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 w-full">
           <div className="text-center max-w-3xl mx-auto">
@@ -118,64 +126,85 @@ export default function MainExperience({ onReplayIntro }) {
               <AnimatedOddisseyLogo variant="hero" />
             </div>
 
-            <span className="inline-block text-xs uppercase tracking-[0.3em] text-[#D4AF37] mb-4">
+            <motion.span
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.15 }}
+              className="inline-block text-xs uppercase tracking-[0.3em] text-[#D4AF37] mb-4"
+            >
               Beyond The Ordinary.
-            </span>
-            <h2 className="font-['Cormorant_Garamond',serif] text-4xl sm:text-6xl lg:text-7xl font-semibold leading-[1.06] text-white">
+            </motion.span>
+            <motion.h2
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.75, delay: 0.25 }}
+              className="font-['Cormorant_Garamond',serif] text-4xl sm:text-6xl lg:text-7xl font-semibold leading-[1.06] text-white"
+            >
               Crafted for{' '}
               <span className="italic font-medium bg-gradient-to-r from-[#F5D477] via-[#D4AF37] to-[#B8860B] bg-clip-text text-transparent">
                 Timeless
               </span>{' '}
               Excellence.
-            </h2>
-            <p className="mt-5 text-sm sm:text-base text-[#B8B2A6] max-w-xl mx-auto font-light leading-relaxed">
+            </motion.h2>
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.35 }}
+              className="mt-5 text-sm sm:text-base text-[#B8B2A6] max-w-xl mx-auto font-light leading-relaxed"
+            >
               Select an ODDISSEY division below to enter its dedicated experience.
-            </p>
+            </motion.p>
           </div>
 
-          {/* 3. Scroll-Triggered Division Cards */}
           <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-5">
-            {DIVISIONS.map((div, idx) => (
-              <motion.button
-                key={div.id}
-                type="button"
-                onClick={() => handleLaunchDivision(div)}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.6, delay: idx * 0.1 }}
-                whileHover={{ y: -5 }}
-                className="group text-left rounded-2xl bg-[#111111] border border-[#D4AF37]/22 hover:border-[#F5D477]/65 p-7 transition-all duration-300 flex flex-col justify-between cursor-pointer"
-              >
-                <div>
-                  <div className="mb-5 flex items-center justify-between">
-                    <AnimatedOddisseyLogo variant="section" sizeClass="w-12 h-12" />
-                    <span className="text-[10px] uppercase tracking-[0.22em] text-[#D4AF37]">
-                      {div.tag}
-                    </span>
+            {DIVISIONS.map((div, idx) => {
+              const Icon = div.icon;
+              return (
+                <motion.button
+                  key={div.id}
+                  type="button"
+                  onClick={() => handleLaunchDivision(div)}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.6, delay: idx * 0.1 }}
+                  whileHover={{ y: -6 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="group relative text-left rounded-2xl bg-[#111111] border border-[#D4AF37]/22 hover:border-[#F5D477]/65 p-7 transition-colors duration-300 flex flex-col justify-between cursor-pointer overflow-hidden"
+                >
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#D4AF37]/[0.06] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400" />
+                  <div className="relative">
+                    <div className="mb-5 flex items-center justify-between">
+                      <div className="w-11 h-11 rounded-xl bg-[#171717] border border-[#D4AF37]/30 flex items-center justify-center text-[#F5D477] group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <span className="text-[10px] uppercase tracking-[0.22em] text-[#D4AF37]">
+                        {div.tag}
+                      </span>
+                    </div>
+                    <h3 className="font-['Cormorant_Garamond',serif] text-2xl font-semibold text-white group-hover:text-[#F5D477] transition-colors">
+                      {div.name}
+                    </h3>
+                    <p className="mt-1 text-[11px] font-mono tracking-wider text-[#B8B2A6]/75">
+                      {div.domainLabel}
+                    </p>
+                    <p className="mt-2.5 text-sm text-[#B8B2A6] leading-relaxed font-light">
+                      {div.summary}
+                    </p>
                   </div>
-                  <h3 className="font-['Cormorant_Garamond',serif] text-2xl font-semibold text-white group-hover:text-[#F5D477] transition-colors">
-                    {div.name}
-                  </h3>
-                  <p className="mt-1 text-[11px] font-mono tracking-wider text-[#B8B2A6]/75">
-                    {div.domainLabel}
-                  </p>
-                  <p className="mt-2.5 text-sm text-[#B8B2A6] leading-relaxed font-light">
-                    {div.summary}
-                  </p>
-                </div>
 
-                <div className="mt-6 pt-4 border-t border-white/8 flex items-center justify-between text-xs uppercase tracking-[0.2em] text-[#E5C46B]">
-                  <span>Enter {div.name.replace('Oddissey ', '')}</span>
-                  <HiArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                </div>
-              </motion.button>
-            ))}
+                  <div className="relative mt-6 pt-4 border-t border-white/8 flex items-center justify-between text-xs uppercase tracking-[0.2em] text-[#E5C46B]">
+                    <span>Enter {div.name.replace('Oddissey ', '')}</span>
+                    <HiArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5" />
+                  </div>
+                </motion.button>
+              );
+            })}
           </div>
         </div>
       </main>
 
-      {/* 4. Footer Logo (continuous reflection + hover shimmer + click-to-top) */}
+      {/* Footer */}
       <footer className="border-t border-[#D4AF37]/15 py-8 bg-[#080808]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="inline-flex items-center gap-3">
@@ -194,22 +223,12 @@ export default function MainExperience({ onReplayIntro }) {
         </div>
       </footer>
 
-      {/* 5. Loading & Transition State Overlay */}
-      <AnimatePresence>
-        {transitionTarget && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-[#080808]/95 backdrop-blur-md flex flex-col items-center justify-center gap-5"
-          >
-            <AnimatedOddisseyLogo variant="loader" />
-            <p className="text-xs uppercase tracking-[0.28em] text-[#F5D477]">
-              Entering {transitionTarget.name}...
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Premium Route Transition Loader */}
+      <RouteTransitionLoader
+        isVisible={Boolean(transitionTarget)}
+        label={transitionTarget ? `Entering ${transitionTarget.name}...` : ''}
+        monochrome={transitionTarget?.monochrome}
+      />
     </motion.div>
   );
 }

@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import Lenis from 'lenis';
 import CinematicIntro from './components/CinematicIntro';
+import RouteTransitionLoader from './components/RouteTransitionLoader';
+import ScrollProgressBar from './components/ScrollProgressBar';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Services from './components/Services';
@@ -14,8 +16,6 @@ import Testimonials from './components/Testimonials';
 import FAQ from './components/FAQ';
 import Footer from './components/Footer';
 
-const INTRO_KEY = 'oddissey_gold_intro_seen';
-
 export default function App() {
   const [selectedService, setSelectedService] = useState('Sell Old Gold');
   const [showIntro, setShowIntro] = useState(() => {
@@ -23,6 +23,7 @@ export default function App() {
     return params.get('skip') !== '1';
   });
   const [introKey, setIntroKey] = useState(0);
+  const [routeTarget, setRouteTarget] = useState(null);
   const lenisRef = useRef(null);
 
   useEffect(() => {
@@ -47,11 +48,6 @@ export default function App() {
   }, []);
 
   const finishIntro = useCallback(() => {
-    try {
-      sessionStorage.setItem(INTRO_KEY, 'true');
-    } catch {
-      // Ignore storage restrictions
-    }
     setShowIntro(false);
   }, []);
 
@@ -72,12 +68,22 @@ export default function App() {
     }
   };
 
+  const handleDivisionNavigate = (label, url) => {
+    setRouteTarget(label);
+    setTimeout(() => {
+      window.location.href = url;
+    }, 900);
+  };
+
   return (
     <div className="min-h-screen bg-[#050505] text-white font-['Plus_Jakarta_Sans',sans-serif]">
+      <ScrollProgressBar />
+
       <AnimatePresence mode="wait">
         {showIntro && (
           <CinematicIntro
             key={introKey}
+            theme="gold"
             onComplete={finishIntro}
             onSkip={finishIntro}
           />
@@ -98,7 +104,15 @@ export default function App() {
         <FAQ />
       </main>
 
-      <Footer onReplayIntro={replayIntro} />
+      <Footer
+        onReplayIntro={replayIntro}
+        onNavigateDivision={handleDivisionNavigate}
+      />
+
+      <RouteTransitionLoader
+        isVisible={Boolean(routeTarget)}
+        label={routeTarget ? `Switching to Oddissey ${routeTarget}...` : ''}
+      />
     </div>
   );
 }

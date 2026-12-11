@@ -1,6 +1,7 @@
 import React from 'react';
 import { Clock, MapPin, MessageCircle, Phone } from 'lucide-react';
 import Logo from './Logo';
+import DivisionSwitcher from './DivisionSwitcher';
 
 const FOOTER_LINKS = [
   { label: 'Home', href: '#home' },
@@ -48,7 +49,7 @@ const SOCIALS = [
   },
 ];
 
-export default function Footer({ onReplayIntro }) {
+export default function Footer({ onReplayIntro, onNavigateDivision }) {
   return (
     <footer className="bg-[#080808] border-t border-[#D4A017]/15 pt-14 pb-8">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
@@ -124,9 +125,10 @@ export default function Footer({ onReplayIntro }) {
           </div>
         </div>
 
-        {/* Bottom Copyright */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#B8B2A6]/80">
+        {/* Bottom Copyright + Group Switcher */}
+        <div className="pt-6 flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-[#B8B2A6]/80">
           <p>&copy; {new Date().getFullYear()} Oddissey Salon. All rights reserved.</p>
+          <DivisionSwitcher current="salon" onNavigate={onNavigateDivision} />
           <div className="flex items-center gap-4">
             {onReplayIntro && (
               <button

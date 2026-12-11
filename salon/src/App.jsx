@@ -1,6 +1,8 @@
 import React, { useCallback, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import CinematicIntro from './components/CinematicIntro';
+import RouteTransitionLoader from './components/RouteTransitionLoader';
+import ScrollProgressBar from './components/ScrollProgressBar';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Services from './components/Services';
@@ -11,8 +13,6 @@ import AppointmentCTA from './components/AppointmentCTA';
 import Footer from './components/Footer';
 import BookingModal from './components/BookingModal';
 
-const INTRO_KEY = 'oddissey_salon_intro_seen';
-
 export default function App() {
   const [bookingOpen, setBookingOpen] = useState(false);
   const [selectedService, setSelectedService] = useState('');
@@ -21,13 +21,9 @@ export default function App() {
     return params.get('skip') !== '1';
   });
   const [introKey, setIntroKey] = useState(0);
+  const [routeTarget, setRouteTarget] = useState(null);
 
   const finishIntro = useCallback(() => {
-    try {
-      sessionStorage.setItem(INTRO_KEY, 'true');
-    } catch {
-      // Ignore storage restrictions
-    }
     setShowIntro(false);
   }, []);
 
@@ -41,12 +37,22 @@ export default function App() {
     setBookingOpen(true);
   };
 
+  const handleDivisionNavigate = (label, url) => {
+    setRouteTarget(label);
+    setTimeout(() => {
+      window.location.href = url;
+    }, 900);
+  };
+
   return (
     <div className="min-h-screen bg-[#080808] text-white font-sans">
+      <ScrollProgressBar />
+
       <AnimatePresence mode="wait">
         {showIntro && (
           <CinematicIntro
             key={introKey}
+            theme="salon"
             onComplete={finishIntro}
             onSkip={finishIntro}
           />
@@ -64,12 +70,20 @@ export default function App() {
         <AppointmentCTA onBookClick={() => openBooking()} />
       </main>
 
-      <Footer onReplayIntro={replayIntro} />
+      <Footer
+        onReplayIntro={replayIntro}
+        onNavigateDivision={handleDivisionNavigate}
+      />
 
       <BookingModal
         isOpen={bookingOpen}
         initialService={selectedService}
         onClose={() => setBookingOpen(false)}
+      />
+
+      <RouteTransitionLoader
+        isVisible={Boolean(routeTarget)}
+        label={routeTarget ? `Switching to Oddissey ${routeTarget}...` : ''}
       />
     </div>
   );

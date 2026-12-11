@@ -80,8 +80,9 @@ export default function Services({ onSelectService }) {
                 className="group relative flex flex-col justify-between rounded-2xl bg-[#111111] border border-[#D4AF37]/22 hover:border-[#D4AF37]/70 p-6 sm:p-7 transition-colors duration-300 shadow-[0_12px_32px_rgba(0,0,0,0.55)]"
               >
                 <div>
-                  <div className="w-12 h-12 rounded-xl bg-[#171717] border border-[#C0C0C0]/20 group-hover:border-[#D4AF37]/60 flex items-center justify-center text-[#D4AF37] group-hover:text-[#F2C75C] transition-colors duration-300 mb-5">
-                    <Icon className="w-5 h-5" />
+                  <div className="relative w-13 h-13 rounded-xl bg-[#171717] border border-[#C0C0C0]/20 group-hover:border-[#D4AF37]/60 flex items-center justify-center text-[#D4AF37] group-hover:text-[#F2C75C] transition-all duration-300 mb-5">
+                    <div className="pointer-events-none absolute -inset-1 rounded-xl border border-dashed border-[#D4AF37]/0 group-hover:border-[#D4AF37]/45 group-hover:rotate-45 transition-all duration-500" />
+                    <Icon className="w-5 h-5 group-hover:scale-110 transition-transform duration-300" />
                   </div>
 
                   <span className="inline-block text-[10px] uppercase tracking-[0.2em] text-[#A7A9AC] mb-2">

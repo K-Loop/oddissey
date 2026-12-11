@@ -2,6 +2,7 @@ import React from 'react';
 import { FaFacebookF, FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube } from 'react-icons/fa';
 import { HiLocationMarker, HiMail, HiPhone } from 'react-icons/hi';
 import { AuricLogo } from './Navbar';
+import DivisionSwitcher from './DivisionSwitcher';
 
 const QUICK_LINKS = [
   { label: 'Home', href: '#home' },
@@ -19,7 +20,7 @@ const SOCIALS = [
   { name: 'LinkedIn', href: 'https://linkedin.com', icon: FaLinkedinIn },
 ];
 
-export default function Footer({ onReplayIntro }) {
+export default function Footer({ onReplayIntro, onNavigateDivision }) {
   return (
     <footer className="bg-[#050505] border-t border-[#D4AF37]/20 pt-16 pb-8">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
@@ -105,8 +106,9 @@ export default function Footer({ onReplayIntro }) {
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#A7A9AC]">
+        <div className="pt-6 flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-[#A7A9AC]">
           <p>&copy; {new Date().getFullYear()} Oddissey Gold Exchange. All rights reserved.</p>
+          <DivisionSwitcher current="gold" onNavigate={onNavigateDivision} />
           <div className="flex items-center gap-4">
             {onReplayIntro && (
               <button

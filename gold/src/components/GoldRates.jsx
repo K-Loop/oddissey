@@ -1,25 +1,31 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { HiOutlineInformationCircle, HiTrendingUp } from 'react-icons/hi';
+import { HiOutlineCalculator, HiOutlineInformationCircle, HiTrendingUp } from 'react-icons/hi';
 
 const DEMO_RATES = [
   {
-    karat: '24K Gold',
+    karat: '24K',
+    title: '24K Gold',
     purity: '999.9 Pure Bullion',
+    rateValue: 7420,
     rate: '₹ 7,420',
     unit: '/ gm',
     badge: 'Benchmark',
   },
   {
-    karat: '22K Gold',
+    karat: '22K',
+    title: '22K Gold',
     purity: '916 Hallmarked Jewellery',
+    rateValue: 6800,
     rate: '₹ 6,800',
     unit: '/ gm',
     badge: 'Most Popular',
   },
   {
-    karat: '18K Gold',
+    karat: '18K',
+    title: '18K Gold',
     purity: '750 Fine Jewellery',
+    rateValue: 5565,
     rate: '₹ 5,565',
     unit: '/ gm',
     badge: 'Standard',
@@ -27,6 +33,12 @@ const DEMO_RATES = [
 ];
 
 export default function GoldRates() {
+  const [selectedKarat, setSelectedKarat] = useState('22K');
+  const [grams, setGrams] = useState(25);
+
+  const activeRate = DEMO_RATES.find((r) => r.karat === selectedKarat) || DEMO_RATES[1];
+  const estimatedTotal = Math.round(activeRate.rateValue * (Number(grams) || 0));
+
   return (
     <section id="rates" className="relative py-20 sm:py-24 bg-[#050505]">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
@@ -40,7 +52,7 @@ export default function GoldRates() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-8 border-b border-[#C0C0C0]/15">
             <div>
               <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.26em] text-[#D4AF37] mb-2">
-                <HiTrendingUp className="w-4 h-4" />
+                <HiTrendingUp className="w-4 h-4 animate-pulse" />
                 <span>Gold Rates Today (Demo Values)</span>
               </div>
               <h2 className="font-['Cormorant_Garamond',serif] text-3xl sm:text-4xl font-semibold text-white">
@@ -57,38 +69,97 @@ export default function GoldRates() {
 
           {/* 3 Rate Cards: 24K, 22K, 18K */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-8">
-            {DEMO_RATES.map((item, idx) => (
-              <motion.div
-                key={item.karat}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.55, delay: idx * 0.08 }}
-                className="relative rounded-2xl bg-[#171717] border border-[#C0C0C0]/20 hover:border-[#D4AF37]/60 p-6 transition-all duration-300"
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <span className="font-['Cormorant_Garamond',serif] text-2xl font-semibold text-[#E5C46B]">
-                    {item.karat}
-                  </span>
-                  <span className="text-[10px] uppercase tracking-[0.18em] px-2.5 py-1 rounded-full bg-[#0B0B0B] border border-[#D4AF37]/30 text-[#E5E4E2]">
-                    {item.badge}
-                  </span>
-                </div>
+            {DEMO_RATES.map((item, idx) => {
+              const isSelected = item.karat === selectedKarat;
+              return (
+                <motion.button
+                  key={item.karat}
+                  type="button"
+                  onClick={() => setSelectedKarat(item.karat)}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.55, delay: idx * 0.08 }}
+                  whileHover={{ y: -4 }}
+                  className={`relative text-left rounded-2xl p-6 transition-all duration-300 cursor-pointer border ${
+                    isSelected
+                      ? 'bg-[#171717] border-[#D4AF37]/75 shadow-[0_10px_30px_rgba(212,175,55,0.12)]'
+                      : 'bg-[#171717]/75 border-[#C0C0C0]/20 hover:border-[#D4AF37]/45'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="font-['Cormorant_Garamond',serif] text-2xl font-semibold text-[#E5C46B]">
+                      {item.title}
+                    </span>
+                    <span className="text-[10px] uppercase tracking-[0.18em] px-2.5 py-1 rounded-full bg-[#0B0B0B] border border-[#D4AF37]/30 text-[#E5E4E2]">
+                      {item.badge}
+                    </span>
+                  </div>
 
-                <p className="text-xs text-[#A7A9AC] mb-3">{item.purity}</p>
+                  <p className="text-xs text-[#A7A9AC] mb-3">{item.purity}</p>
 
-                <div className="flex items-baseline gap-1.5">
-                  <span className="font-['Cormorant_Garamond',serif] text-4xl font-bold text-white">
-                    {item.rate}
-                  </span>
-                  <span className="text-sm text-[#A7A9AC]">{item.unit}</span>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="font-['Cormorant_Garamond',serif] text-4xl font-bold text-white">
+                      {item.rate}
+                    </span>
+                    <span className="text-sm text-[#A7A9AC]">{item.unit}</span>
+                  </div>
+                </motion.button>
+              );
+            })}
+          </div>
+
+          {/* Interactive Payout Estimator */}
+          <div className="mt-7 rounded-2xl bg-[#0B0B0B] border border-[#D4AF37]/25 p-5 sm:p-6">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="flex-1 space-y-3">
+                <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-[#E5C46B]">
+                  <HiOutlineCalculator className="w-4 h-4 text-[#D4AF37]" />
+                  <span>Instant Indicative Estimator ({selectedKarat})</span>
                 </div>
-              </motion.div>
-            ))}
+                <div className="flex items-center gap-4">
+                  <input
+                    type="range"
+                    min="1"
+                    max="250"
+                    value={grams}
+                    onChange={(e) => setGrams(Number(e.target.value))}
+                    aria-label="Gold weight in grams"
+                    className="flex-1 accent-[#D4AF37] cursor-pointer"
+                  />
+                  <div className="flex items-center gap-1.5 bg-[#171717] border border-[#C0C0C0]/25 rounded-xl px-3 py-1.5">
+                    <input
+                      type="number"
+                      min="1"
+                      max="1000"
+                      value={grams}
+                      onChange={(e) => setGrams(Math.max(1, Number(e.target.value) || 1))}
+                      className="w-14 bg-transparent text-sm text-white font-semibold focus:outline-none text-right"
+                    />
+                    <span className="text-xs text-[#A7A9AC]">gm</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:text-right lg:pl-8 lg:border-l border-[#C0C0C0]/15">
+                <span className="block text-[11px] uppercase tracking-[0.2em] text-[#A7A9AC]">
+                  Estimated Indicative Value
+                </span>
+                <motion.p
+                  key={`${selectedKarat}-${grams}`}
+                  initial={{ opacity: 0.5, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25 }}
+                  className="font-['Cormorant_Garamond',serif] text-3xl sm:text-4xl font-bold text-[#E5C46B] mt-0.5"
+                >
+                  ₹ {estimatedTotal.toLocaleString('en-IN')}
+                </motion.p>
+              </div>
+            </div>
           </div>
 
           {/* Disclaimer */}
-          <div className="mt-7 flex items-start gap-2.5 text-xs text-[#A7A9AC] bg-[#0B0B0B] border border-[#C0C0C0]/12 rounded-xl p-4">
+          <div className="mt-6 flex items-start gap-2.5 text-xs text-[#A7A9AC] bg-[#0B0B0B] border border-[#C0C0C0]/12 rounded-xl p-4">
             <HiOutlineInformationCircle className="w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5" />
             <p className="leading-relaxed">
               <strong className="text-[#E5E4E2] font-medium">Rate Disclaimer:</strong>{' '}

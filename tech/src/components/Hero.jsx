@@ -149,10 +149,19 @@ export default function Hero({ onWatchDemo }) {
                     <div className="space-y-3">
                       <div className="h-24 rounded-lg bg-[#050505] border border-white/10 p-3 flex items-end gap-2">
                         {[38, 62, 48, 84, 72, 95, 78, 88, 64, 92].map((h, i) => (
-                          <div
+                          <motion.div
                             key={i}
+                            initial={{ scaleY: 0.3 }}
+                            animate={{ scaleY: [0.65, 1, 0.72] }}
+                            transition={{
+                              duration: 2.4,
+                              delay: i * 0.12,
+                              repeat: Infinity,
+                              repeatType: 'reverse',
+                              ease: 'easeInOut',
+                            }}
                             style={{ height: `${h}%` }}
-                            className="flex-1 rounded-t bg-gradient-to-t from-white/15 to-white/75"
+                            className="flex-1 origin-bottom rounded-t bg-gradient-to-t from-white/15 to-white/75"
                           />
                         ))}
                       </div>
