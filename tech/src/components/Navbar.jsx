@@ -11,7 +11,7 @@ export function buildWhatsAppUrl(message) {
 }
 
 export function TechAlckLogo({ size = 'md', scrolled = false, variant = 'navbar', onClick }) {
-  const sizeClass = size === 'lg' ? 'w-10 h-10' : scrolled ? 'w-7 h-7' : 'w-8 h-8';
+  const sizeClass = size === 'lg' ? 'w-12 h-12' : scrolled ? 'w-10 h-10' : 'w-11 h-11';
   const textSize = size === 'lg' ? 'text-xl' : 'text-lg';
 
   return (

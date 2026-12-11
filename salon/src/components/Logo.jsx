@@ -11,7 +11,7 @@ export default function Logo({ className = '', scrolled = false, variant = 'navb
       <AnimatedOddisseyLogo
         variant={variant}
         scrolled={scrolled}
-        sizeClass={scrolled ? 'w-9 h-9' : 'w-10 h-10'}
+        sizeClass={scrolled ? 'w-10 h-10' : 'w-11 h-11'}
       />
 
       <div className="flex flex-col leading-none">

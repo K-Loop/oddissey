@@ -13,7 +13,7 @@ const NAV_LINKS = [
 ];
 
 export function AuricLogo({ size = 'md', scrolled = false, variant = 'navbar' }) {
-  const sizeClass = size === 'lg' ? 'w-11 h-11' : scrolled ? 'w-8 h-8' : 'w-9 h-9';
+  const sizeClass = size === 'lg' ? 'w-12 h-12' : scrolled ? 'w-10 h-10' : 'w-11 h-11';
   const titleSize = size === 'lg' ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl';
 
   return (

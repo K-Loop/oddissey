@@ -108,11 +108,11 @@ export default function AnimatedOddisseyLogo({
   }, [variant, prefersReduced]);
 
   const defaultSizes = {
-    navbar: scrolled ? 'w-8 h-8' : 'w-9 h-9',
-    hero: 'w-20 h-20 sm:w-24 sm:h-24',
-    section: 'w-14 h-14 sm:w-16 sm:h-16',
-    footer: 'w-10 h-10',
-    loader: 'w-24 h-24 sm:w-28 sm:h-28',
+    navbar: scrolled ? 'w-10 h-10' : 'w-11 h-11',
+    hero: 'w-24 h-24 sm:w-28 sm:h-28',
+    section: 'w-16 h-16 sm:w-18 sm:h-18',
+    footer: 'w-11 h-11',
+    loader: 'w-28 h-28 sm:w-32 sm:h-32',
   };
 
   const resolvedSize = sizeClass || defaultSizes[variant] || 'w-9 h-9';
@@ -180,7 +180,7 @@ export default function AnimatedOddisseyLogo({
           <img
             src={oddisseyLogo}
             alt="ODDISSEY Loading"
-            className={`w-full h-full object-contain mix-blend-lighten ${colorTone}`}
+            className={`w-full h-full object-contain scale-[2.5] mix-blend-lighten ${colorTone}`}
           />
         </motion.div>
       </div>
@@ -213,7 +213,7 @@ export default function AnimatedOddisseyLogo({
         <img
           src={oddisseyLogo}
           alt="ODDISSEY Emblem"
-          className={`relative w-full h-full object-contain mix-blend-lighten ${colorTone}`}
+          className={`relative w-full h-full object-contain scale-[2.5] mix-blend-lighten ${colorTone}`}
         />
         <div
           ref={sweepRef}
@@ -257,7 +257,7 @@ export default function AnimatedOddisseyLogo({
           <img
             src={oddisseyLogo}
             alt="ODDISSEY Official Emblem"
-            className={`relative w-full h-full object-contain mix-blend-lighten drop-shadow-[0_0_24px_rgba(212,175,55,0.28)] ${colorTone}`}
+            className={`relative w-full h-full object-contain scale-[2.5] mix-blend-lighten drop-shadow-[0_0_24px_rgba(212,175,55,0.28)] ${colorTone}`}
           />
           <div
             ref={sweepRef}
@@ -288,7 +288,7 @@ export default function AnimatedOddisseyLogo({
       <img
         src={oddisseyLogo}
         alt="ODDISSEY Emblem"
-        className={`w-full h-full object-contain mix-blend-lighten transition-all duration-300 group-hover/logo:drop-shadow-[0_0_14px_rgba(245,212,119,0.5)] ${colorTone}`}
+        className={`w-full h-full object-contain scale-[2.6] mix-blend-lighten transition-all duration-300 group-hover/logo:drop-shadow-[0_0_14px_rgba(245,212,119,0.5)] ${colorTone}`}
       />
       <div
         ref={sweepRef}
