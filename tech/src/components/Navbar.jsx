@@ -1,16 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { HiArrowRight, HiMenuAlt3, HiX } from 'react-icons/hi';
+import { FaWhatsapp } from 'react-icons/fa';
+import { HiMenuAlt3, HiX } from 'react-icons/hi';
 import AnimatedOddisseyLogo from './AnimatedOddisseyLogo';
 
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
-  { label: 'Services', href: '#services' },
-  { label: 'About', href: '#about' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Testimonials', href: '#testimonials' },
+  { label: 'Electronics', href: '#electronics' },
+  { label: 'Laptop Repair', href: '#repair' },
+  { label: 'Why Us', href: '#about' },
+  { label: 'Reviews', href: '#testimonials' },
   { label: 'FAQ', href: '#faq' },
 ];
+
+export const WHATSAPP_NUMBER = '919876543210';
+
+export function buildWhatsAppUrl(message) {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
 
 export function TechAlckLogo({ size = 'md', scrolled = false, variant = 'navbar' }) {
   const sizeClass = size === 'lg' ? 'w-10 h-10' : scrolled ? 'w-7 h-7' : 'w-8 h-8';
@@ -31,7 +38,7 @@ export function TechAlckLogo({ size = 'md', scrolled = false, variant = 'navbar'
   );
 }
 
-export default function Navbar({ onGetStarted }) {
+export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeHash, setActiveHash] = useState('#home');
@@ -55,8 +62,8 @@ export default function Navbar({ onGetStarted }) {
     <header
       className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
         scrolled
-          ? 'bg-[#050505]/92 backdrop-blur-md border-b border-white/10 py-3.5 shadow-[0_12px_36px_rgba(0,0,0,0.8)]'
-          : 'bg-gradient-to-b from-[#050505]/95 via-[#050505]/60 to-transparent py-5'
+          ? 'bg-[#050505]/95 backdrop-blur-md border-b border-white/15 py-3.5 shadow-[0_12px_36px_rgba(0,0,0,0.8)]'
+          : 'bg-[#050505]/80 backdrop-blur-sm border-b border-white/10 py-4'
       }`}
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex items-center justify-between">
@@ -86,16 +93,17 @@ export default function Navbar({ onGetStarted }) {
           })}
         </nav>
 
-        {/* Desktop CTA */}
+        {/* Desktop WhatsApp CTA */}
         <div className="hidden lg:flex items-center">
-          <button
-            type="button"
-            onClick={() => onGetStarted('Starter')}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#050505] text-sm font-semibold hover:bg-[#E5E4E2] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
+          <a
+            href={buildWhatsAppUrl('Hello Oddissey Tech! I would like to enquire about electronics or laptop repair.')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#050505] text-sm font-semibold hover:bg-[#E5E4E2] hover:-translate-y-0.5 transition-all duration-300"
           >
-            <span>Get Started</span>
-            <HiArrowRight className="w-4 h-4" />
-          </button>
+            <FaWhatsapp className="w-4 h-4" />
+            <span>WhatsApp Enquiry</span>
+          </a>
         </div>
 
         {/* Mobile Menu Button */}
@@ -136,17 +144,15 @@ export default function Navbar({ onGetStarted }) {
                   {link.label}
                 </a>
               ))}
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onGetStarted('Starter');
-                }}
-                className="mt-2 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white text-[#050505] text-sm font-semibold cursor-pointer"
+              <a
+                href={buildWhatsAppUrl('Hello Oddissey Tech! I would like to enquire about electronics or laptop repair.')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white text-[#050505] text-sm font-semibold"
               >
-                <span>Get Started</span>
-                <HiArrowRight className="w-4 h-4" />
-              </button>
+                <FaWhatsapp className="w-4 h-4" />
+                <span>WhatsApp Enquiry</span>
+              </a>
             </div>
           </motion.nav>
         )}

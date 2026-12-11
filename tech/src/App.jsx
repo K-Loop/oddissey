@@ -7,18 +7,16 @@ import ScrollProgressBar from './components/ScrollProgressBar';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Services from './components/Services';
-import About from './components/About';
-import WhyChooseUs from './components/WhyChooseUs';
 import Projects from './components/Projects';
+import About from './components/About';
 import Testimonials from './components/Testimonials';
-import Pricing from './components/Pricing';
 import FAQ from './components/FAQ';
 import Footer from './components/Footer';
 import ActionModal from './components/ActionModal';
 
 export default function App() {
-  const [modalMode, setModalMode] = useState(null);
-  const [modalContext, setModalContext] = useState('');
+  const [repairOpen, setRepairOpen] = useState(false);
+  const [repairService, setRepairService] = useState('');
   const [showIntro, setShowIntro] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('skip') !== '1';
@@ -55,9 +53,9 @@ export default function App() {
     setShowIntro(true);
   }, []);
 
-  const openEnquiry = (label = '') => {
-    setModalContext(label);
-    setModalMode('enquiry');
+  const openRepairModal = (label = 'Laptop Diagnostics & Repair') => {
+    setRepairService(label);
+    setRepairOpen(true);
   };
 
   const handleDivisionNavigate = (label, url) => {
@@ -82,29 +80,27 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <Navbar onGetStarted={openEnquiry} />
+      <Navbar />
 
       <main>
-        <Hero onWatchDemo={() => setModalMode('demo')} />
-        <Services onSelectService={openEnquiry} />
+        <Hero onBookRepair={openRepairModal} />
+        <Services />
+        <Projects onBookRepair={openRepairModal} />
         <About />
-        <WhyChooseUs />
-        <Projects />
         <Testimonials />
-        <Pricing onSelectPlan={openEnquiry} />
         <FAQ />
       </main>
 
       <Footer
-        onContactClick={() => openEnquiry('Enterprise Consultation')}
+        onBookRepair={() => openRepairModal('Laptop Diagnostics & Repair')}
         onReplayIntro={replayIntro}
         onNavigateDivision={handleDivisionNavigate}
       />
 
       <ActionModal
-        mode={modalMode}
-        contextLabel={modalContext}
-        onClose={() => setModalMode(null)}
+        isOpen={repairOpen}
+        serviceLabel={repairService}
+        onClose={() => setRepairOpen(false)}
       />
 
       <RouteTransitionLoader

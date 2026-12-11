@@ -1,93 +1,195 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
-  FaCloud,
-  FaCode,
-  FaMicrochip,
-  FaMobileAlt,
-  FaPenNib,
+  FaDesktop,
+  FaHeadphones,
+  FaPlug,
+  FaServer,
+  FaTv,
+  FaVolumeUp,
+  FaWhatsapp,
 } from 'react-icons/fa';
+import { buildWhatsAppUrl } from './Navbar';
 
-const SERVICES = [
+const CATEGORIES = ['All', 'Smart TVs', 'PC Cabinets', 'Speakers', 'Electronic Items'];
+
+const PRODUCTS = [
   {
-    title: 'Web Development',
-    description: 'Modern & scalable web applications built for speed.',
-    icon: FaCode,
+    id: 'oled-55',
+    category: 'Smart TVs',
+    name: '55" 4K OLED Cinema Smart TV',
+    spec: '120Hz Dolby Vision • Ultra-Slim Bezel • HDMI 2.1',
+    price: '₹ 74,990',
+    icon: FaTv,
   },
   {
-    title: 'Mobile Apps',
-    description: 'Native-feel iOS & Android apps engineered with precision.',
-    icon: FaMobileAlt,
+    id: 'qled-43',
+    category: 'Smart TVs',
+    name: '43" 4K QLED Pro Google TV',
+    spec: 'HDR10+ • 40W Dolby Atmos • Voice Remote',
+    price: '₹ 32,490',
+    icon: FaTv,
   },
   {
-    title: 'Cloud Solutions',
-    description: 'Secure, resilient & auto-scaling cloud infrastructure.',
-    icon: FaCloud,
+    id: 'cab-obsidian',
+    category: 'PC Cabinets',
+    name: 'Obsidian ATX Tempered Glass Cabinet',
+    spec: 'Dual-Chamber • 4x ARGB PWM Fans • USB-C Front I/O',
+    price: '₹ 6,490',
+    icon: FaServer,
   },
   {
-    title: 'AI & Data Science',
-    description: 'Turn raw enterprise data into predictive intelligence.',
-    icon: FaMicrochip,
+    id: 'cab-mesh',
+    category: 'PC Cabinets',
+    name: 'Monolith High-Airflow Mesh Tower',
+    spec: '360mm AIO Support • Magnetic Dust Filters • Steel Frame',
+    price: '₹ 4,850',
+    icon: FaServer,
   },
   {
-    title: 'UI/UX Design',
-    description: 'Minimalist digital experiences that convert and inspire.',
-    icon: FaPenNib,
+    id: 'spk-studio',
+    category: 'Speakers',
+    name: 'Studio Reference 2.0 Monitor Speakers',
+    spec: '120W RMS • Bluetooth 5.3 • Optical & TRS Inputs',
+    price: '₹ 14,990',
+    icon: FaVolumeUp,
+  },
+  {
+    id: 'spk-soundbar',
+    category: 'Speakers',
+    name: '5.1 Wireless Dolby Soundbar & Sub',
+    spec: '420W Output • Wireless Subwoofer • eARC',
+    price: '₹ 19,490',
+    icon: FaVolumeUp,
+  },
+  {
+    id: 'elec-monitor',
+    category: 'Electronic Items',
+    name: '27" QHD 165Hz IPS Creator Monitor',
+    spec: '99% sRGB • Height-Adjustable Stand • 1ms',
+    price: '₹ 18,990',
+    icon: FaDesktop,
+  },
+  {
+    id: 'elec-ups-hub',
+    category: 'Electronic Items',
+    name: '100W GaN Dock & Surge Power Strip',
+    spec: '4K60 HDMI • Gigabit Ethernet • Surge Protected',
+    price: '₹ 3,490',
+    icon: FaPlug,
   },
 ];
 
-export default function Services({ onSelectService }) {
-  return (
-    <section id="services" className="relative py-20 sm:py-24 bg-[#0B0B0B] border-t border-white/10">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-        <motion.div
-          initial={{ opacity: 0, y: 22 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.65 }}
-          className="text-center max-w-xl mx-auto mb-14"
-        >
-          <div className="inline-flex items-center gap-4 mb-2.5">
-            <span className="w-10 h-px bg-white/25" />
-            <span className="text-xs uppercase tracking-[0.26em] text-[#E5E4E2] font-medium">
-              Our Services
-            </span>
-            <span className="w-10 h-px bg-white/25" />
-          </div>
-          <h2 className="font-['Cormorant_Garamond',serif] text-3xl sm:text-4xl font-semibold text-white">
-            End-to-End Tech Solutions for Your Business
-          </h2>
-        </motion.div>
+export default function Services() {
+  const [activeCat, setActiveCat] = useState('All');
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-5">
-          {SERVICES.map((service, idx) => {
-            const Icon = service.icon;
-            return (
-              <motion.button
-                key={service.title}
-                type="button"
-                onClick={() => onSelectService(service.title)}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.55, delay: idx * 0.07 }}
-                whileHover={{ y: -5 }}
-                className="group text-center flex flex-col items-center rounded-2xl bg-[#111111] border border-white/12 hover:border-white/45 p-6 sm:p-7 transition-all duration-300 shadow-[0_12px_30px_rgba(0,0,0,0.55)] cursor-pointer"
-              >
-                <div className="relative w-12 h-12 rounded-xl bg-[#171717] border border-white/15 group-hover:border-white/50 flex items-center justify-center text-[#E5E4E2] group-hover:text-white transition-colors mb-5">
-                  <div className="pointer-events-none absolute -inset-1 rounded-xl border border-dashed border-white/0 group-hover:border-white/40 group-hover:rotate-45 transition-all duration-500" />
-                  <Icon className="w-5 h-5 group-hover:scale-110 transition-transform duration-300" />
-                </div>
-                <h3 className="text-base font-semibold text-white">
-                  {service.title}
-                </h3>
-                <p className="mt-2 text-xs text-[#A7A9AC] leading-relaxed font-light">
-                  {service.description}
-                </p>
-              </motion.button>
-            );
-          })}
+  const filtered =
+    activeCat === 'All'
+      ? PRODUCTS
+      : PRODUCTS.filter((item) => item.category === activeCat);
+
+  return (
+    <section
+      id="electronics"
+      className="relative py-20 sm:py-24 bg-[#050505] text-white border-t border-white/10"
+    >
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+          <div>
+            <div className="inline-flex items-center gap-3 mb-2">
+              <FaHeadphones className="w-3.5 h-3.5 text-[#C0C0C0]" />
+              <span className="text-xs uppercase tracking-[0.26em] text-[#A7A9AC] font-medium">
+                Black Side &bull; Electronics Store
+              </span>
+            </div>
+            <h2 className="font-['Cormorant_Garamond',serif] text-3xl sm:text-4xl lg:text-5xl font-semibold text-white">
+              TVs, Cabinets, Speakers &amp; Gear
+            </h2>
+            <p className="mt-2 text-sm text-[#B8B8B8] font-light">
+              Direct WhatsApp enquiry for live stock, bundle pricing, and same-day dispatch.
+            </p>
+          </div>
+
+          {/* Category Filter */}
+          <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-full bg-[#111111] border border-white/12">
+            {CATEGORIES.map((cat) => {
+              const active = cat === activeCat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setActiveCat(cat)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-300 cursor-pointer ${
+                    active ? 'bg-white text-[#050505]' : 'text-[#A7A9AC] hover:text-white'
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
         </div>
+
+        {/* Product Grid */}
+        <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <AnimatePresence mode="popLayout">
+            {filtered.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <motion.div
+                  layout
+                  key={item.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.94 }}
+                  transition={{ duration: 0.35, delay: idx * 0.04 }}
+                  whileHover={{ y: -5 }}
+                  className="group rounded-2xl bg-[#111111] border border-white/12 hover:border-white/45 p-6 flex flex-col justify-between transition-colors duration-300"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-5">
+                      <div className="relative w-12 h-12 rounded-xl bg-[#171717] border border-white/15 group-hover:border-white/50 flex items-center justify-center text-white transition-colors">
+                        <div className="pointer-events-none absolute -inset-1 rounded-xl border border-dashed border-white/0 group-hover:border-white/40 group-hover:rotate-45 transition-all duration-500" />
+                        <Icon className="w-5 h-5 group-hover:scale-110 transition-transform duration-300" />
+                      </div>
+                      <span className="text-[10px] uppercase tracking-[0.2em] text-[#A7A9AC] px-2.5 py-1 rounded-full bg-[#050505] border border-white/10">
+                        {item.category}
+                      </span>
+                    </div>
+
+                    <h3 className="text-base font-semibold text-white group-hover:text-[#E5E4E2] leading-snug">
+                      {item.name}
+                    </h3>
+                    <p className="mt-2 text-xs text-[#A7A9AC] leading-relaxed font-light">
+                      {item.spec}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-2">
+                    <div>
+                      <span className="block text-[10px] uppercase tracking-wider text-[#A7A9AC]">
+                        Indicative
+                      </span>
+                      <span className="text-base font-bold text-white">{item.price}</span>
+                    </div>
+
+                    <a
+                      href={buildWhatsAppUrl(
+                        `Hello Oddissey Tech! I would like to enquire about ${item.name} (${item.price}).`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white text-[#050505] text-xs font-semibold hover:bg-[#E5E4E2] transition-colors"
+                    >
+                      <FaWhatsapp className="w-3.5 h-3.5" />
+                      <span>Enquire</span>
+                    </a>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+        </motion.div>
       </div>
     </section>
   );
