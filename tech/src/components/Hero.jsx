@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import { FaLaptopMedical, FaTv, FaVolumeUp, FaWhatsapp } from 'react-icons/fa';
 import { HiArrowRight } from 'react-icons/hi';
+import { TECH_IMAGES } from '../data/techData';
 import AnimatedOddisseyLogo from './AnimatedOddisseyLogo';
 import { buildWhatsAppUrl } from './Navbar';
 
@@ -42,13 +43,21 @@ export default function Hero({ onOpenStore, onOpenService }) {
         </div>
       </div>
 
-      {/* LEFT SIDE — PURE BLACK: ELECTRONICS RETAIL */}
-      <div className="relative bg-[#050505] text-white flex items-center justify-center px-6 sm:px-10 lg:px-16 py-20 lg:py-24 border-b lg:border-b-0 lg:border-r border-white/15">
-        <div className="max-w-lg w-full">
+      {/* LEFT HALF — BLACK: ELECTRONICS STORE */}
+      <div className="relative bg-[#050505] text-white flex items-center justify-center px-6 sm:px-10 lg:px-16 py-20 lg:py-24 border-b lg:border-b-0 lg:border-r border-white/15 overflow-hidden">
+        <img
+          src={TECH_IMAGES.pcSetupImg}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-15"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/75 to-[#050505]/90" />
+
+        <div className="relative z-10 max-w-lg w-full">
           <div className="split-hero-left inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#111111] border border-white/15 mb-6">
             <FaTv className="w-3.5 h-3.5 text-white" />
             <span className="text-[11px] uppercase tracking-[0.22em] text-[#E5E4E2]">
-              Side 01 &bull; Electronics Store
+              Electronics Store
             </span>
           </div>
 
@@ -67,7 +76,7 @@ export default function Hero({ onOpenStore, onOpenService }) {
               onClick={onOpenStore}
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-[#050505] text-sm font-semibold hover:bg-[#E5E4E2] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
             >
-              <span>Open Store (Black)</span>
+              <span>Shop Electronics</span>
               <HiArrowRight className="w-4 h-4" />
             </button>
 
@@ -101,13 +110,20 @@ export default function Hero({ onOpenStore, onOpenService }) {
         </div>
       </div>
 
-      {/* RIGHT SIDE — CRISP WHITE: LAPTOP FIXING SERVICES */}
-      <div className="relative bg-white text-[#050505] flex items-center justify-center px-6 sm:px-10 lg:px-16 py-20 lg:py-24">
-        <div className="max-w-lg w-full">
+      {/* RIGHT HALF — WHITE: LAPTOP FIXING SERVICES */}
+      <div className="relative bg-white text-[#050505] flex items-center justify-center px-6 sm:px-10 lg:px-16 py-20 lg:py-24 overflow-hidden">
+        <img
+          src={TECH_IMAGES.repairBoardImg}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-[0.07]"
+        />
+
+        <div className="relative z-10 max-w-lg w-full">
           <div className="split-hero-right inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#F3F3F3] border border-black/15 mb-6">
             <FaLaptopMedical className="w-3.5 h-3.5 text-[#050505]" />
             <span className="text-[11px] uppercase tracking-[0.22em] text-[#050505] font-medium">
-              Side 02 &bull; Laptop Fixing Lab
+              Laptop Fixing Lab
             </span>
           </div>
 
@@ -126,7 +142,7 @@ export default function Hero({ onOpenStore, onOpenService }) {
               onClick={onOpenService}
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#050505] text-white text-sm font-semibold hover:bg-[#222222] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
             >
-              <span>Open Service Page (White)</span>
+              <span>Book Laptop Repair</span>
               <HiArrowRight className="w-4 h-4" />
             </button>
 

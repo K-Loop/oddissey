@@ -9,6 +9,7 @@ import {
   FaVolumeUp,
   FaWhatsapp,
 } from 'react-icons/fa';
+import { TECH_IMAGES } from '../data/techData';
 import { buildWhatsAppUrl } from './Navbar';
 
 const CATEGORIES = ['All', 'Smart TVs', 'PC Cabinets', 'Speakers', 'Electronic Items'];
@@ -20,6 +21,7 @@ const PRODUCTS = [
     name: '55" 4K OLED Cinema Smart TV',
     spec: '120Hz Dolby Vision • Ultra-Slim Bezel • HDMI 2.1',
     price: '₹ 74,990',
+    image: TECH_IMAGES.tvOledImg,
     icon: FaTv,
   },
   {
@@ -28,6 +30,7 @@ const PRODUCTS = [
     name: '43" 4K QLED Pro Google TV',
     spec: 'HDR10+ • 40W Dolby Atmos • Voice Remote',
     price: '₹ 32,490',
+    image: TECH_IMAGES.tvOledImg,
     icon: FaTv,
   },
   {
@@ -36,6 +39,7 @@ const PRODUCTS = [
     name: 'Obsidian ATX Tempered Glass Cabinet',
     spec: 'Dual-Chamber • 4x ARGB PWM Fans • USB-C Front I/O',
     price: '₹ 6,490',
+    image: TECH_IMAGES.pcCaseImg,
     icon: FaServer,
   },
   {
@@ -44,6 +48,7 @@ const PRODUCTS = [
     name: 'Monolith High-Airflow Mesh Tower',
     spec: '360mm AIO Support • Magnetic Dust Filters • Steel Frame',
     price: '₹ 4,850',
+    image: TECH_IMAGES.pcCaseImg,
     icon: FaServer,
   },
   {
@@ -52,6 +57,7 @@ const PRODUCTS = [
     name: 'Studio Reference 2.0 Monitor Speakers',
     spec: '120W RMS • Bluetooth 5.3 • Optical & TRS Inputs',
     price: '₹ 14,990',
+    image: TECH_IMAGES.speakerImg,
     icon: FaVolumeUp,
   },
   {
@@ -60,6 +66,7 @@ const PRODUCTS = [
     name: '5.1 Wireless Dolby Soundbar & Sub',
     spec: '420W Output • Wireless Subwoofer • eARC',
     price: '₹ 19,490',
+    image: TECH_IMAGES.speakerImg,
     icon: FaVolumeUp,
   },
   {
@@ -68,6 +75,7 @@ const PRODUCTS = [
     name: '27" QHD 165Hz IPS Creator Monitor',
     spec: '99% sRGB • Height-Adjustable Stand • 1ms',
     price: '₹ 18,990',
+    image: TECH_IMAGES.pcSetupImg,
     icon: FaDesktop,
   },
   {
@@ -76,6 +84,7 @@ const PRODUCTS = [
     name: '100W GaN Dock & Surge Power Strip',
     spec: '4K60 HDMI • Gigabit Ethernet • Surge Protected',
     price: '₹ 3,490',
+    image: TECH_IMAGES.pcSetupImg,
     icon: FaPlug,
   },
 ];
@@ -99,7 +108,7 @@ export default function Services() {
             <div className="inline-flex items-center gap-3 mb-2">
               <FaHeadphones className="w-3.5 h-3.5 text-[#C0C0C0]" />
               <span className="text-xs uppercase tracking-[0.26em] text-[#A7A9AC] font-medium">
-                Black Side &bull; Electronics Store
+                Electronics Store
               </span>
             </div>
             <h2 className="font-['Cormorant_Garamond',serif] text-3xl sm:text-4xl lg:text-5xl font-semibold text-white">
@@ -147,12 +156,14 @@ export default function Services() {
                   className="group rounded-2xl bg-[#111111] border border-white/12 hover:border-white/45 p-6 flex flex-col justify-between transition-colors duration-300"
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-5">
-                      <div className="relative w-12 h-12 rounded-xl bg-[#171717] border border-white/15 group-hover:border-white/50 flex items-center justify-center text-white transition-colors">
-                        <div className="pointer-events-none absolute -inset-1 rounded-xl border border-dashed border-white/0 group-hover:border-white/40 group-hover:rotate-45 transition-all duration-500" />
-                        <Icon className="w-5 h-5 group-hover:scale-110 transition-transform duration-300" />
-                      </div>
-                      <span className="text-[10px] uppercase tracking-[0.2em] text-[#A7A9AC] px-2.5 py-1 rounded-full bg-[#050505] border border-white/10">
+                    <div className="relative h-32 rounded-xl overflow-hidden bg-[#050505] border border-white/10 mb-4">
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        loading="lazy"
+                        className="w-full h-full object-cover opacity-85 group-hover:scale-105 group-hover:opacity-100 transition-all duration-500"
+                      />
+                      <span className="absolute top-2.5 right-2.5 text-[10px] uppercase tracking-[0.18em] text-white px-2.5 py-0.5 rounded-full bg-[#050505]/80 border border-white/15">
                         {item.category}
                       </span>
                     </div>

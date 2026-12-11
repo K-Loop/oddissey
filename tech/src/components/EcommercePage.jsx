@@ -78,7 +78,7 @@ export default function EcommercePage({
               Oddissey <span className="italic font-medium text-[#C0C0C0]">Electronics Store</span>
             </h1>
             <p className="mt-2 text-sm text-[#B8B8B8] font-light">
-              Black Side &bull; Smart TVs, PC Cabinets, Speakers &amp; Electronic Essentials — Instant WhatsApp Ordering.
+              Smart TVs, PC Cabinets, Speakers &amp; Electronic Essentials &mdash; Instant WhatsApp Ordering.
             </p>
           </div>
 
@@ -88,7 +88,7 @@ export default function EcommercePage({
               onClick={onSwitchToService}
               className="px-4 py-2.5 rounded-full border border-white/25 text-xs uppercase tracking-wider text-white hover:bg-white hover:text-[#050505] transition-colors cursor-pointer"
             >
-              Need Laptop Repair? (White)
+              Laptop Repair Lab
             </button>
             <button
               type="button"
@@ -172,12 +172,19 @@ export default function EcommercePage({
                       <span className="text-[10px] font-mono text-[#A7A9AC]">{product.sku}</span>
                     </div>
 
-                    {/* Visual Hardware Showcase */}
-                    <div className="h-32 rounded-xl bg-[#050505] border border-white/10 flex flex-col items-center justify-center mb-5 group-hover:border-white/30 transition-colors">
-                      <Icon className="w-10 h-10 text-white/85 group-hover:scale-110 transition-transform duration-300" />
-                      <span className="text-[10px] uppercase tracking-[0.18em] text-[#A7A9AC] mt-2">
-                        {product.brand}
-                      </span>
+                    {/* Visual Hardware Showcase with Real Photo */}
+                    <div className="relative h-40 rounded-xl overflow-hidden bg-[#050505] border border-white/10 mb-5 group-hover:border-white/30 transition-colors">
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        loading="lazy"
+                        className="w-full h-full object-cover opacity-85 group-hover:scale-105 group-hover:opacity-100 transition-all duration-500"
+                      />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505]/80 via-transparent to-transparent" />
+                      <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[#E5E4E2]">
+                        <span>{product.brand}</span>
+                        <Icon className="w-3.5 h-3.5 text-white" />
+                      </div>
                     </div>
 
                     <h3 className="text-base font-semibold text-white leading-snug">

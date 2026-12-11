@@ -33,25 +33,45 @@ export function TechAlckLogo({ size = 'md', scrolled = false, variant = 'navbar'
   );
 }
 
-export default function Navbar({ activePage = 'home', bagCount = 0, onNavigatePage }) {
+const NAV_ITEMS = [
+  { id: 'home', label: 'Home', type: 'page' },
+  { id: 'store', label: 'Store', type: 'page' },
+  { id: 'service', label: 'Laptop Repair', type: 'page' },
+  { id: 'about', label: 'Why Us', type: 'section', href: '#about' },
+  { id: 'testimonials', label: 'Reviews', type: 'section', href: '#testimonials' },
+  { id: 'faq', label: 'FAQ', type: 'section', href: '#faq' },
+];
+
+export default function Navbar({ activePage = 'home', bagCount = 0, onNavigatePage, onJumpSection }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('home');
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 36);
+      if (activePage === 'home') {
+        const sections = ['home', 'electronics', 'repair', 'about', 'testimonials', 'faq'];
+        for (let i = sections.length - 1; i >= 0; i--) {
+          const el = document.getElementById(sections[i]);
+          if (el && el.getBoundingClientRect().top <= 160) {
+            setActiveSection(sections[i]);
+            break;
+          }
+        }
+      }
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [activePage]);
 
-  const navItems = [
-    { id: 'home', label: 'Home' },
-    { id: 'store', label: 'Store (Black)' },
-    { id: 'service', label: 'Service (White)' },
-  ];
-
-  const handlePageClick = (pageId) => {
+  const handleNavClick = (item) => {
     setMobileOpen(false);
-    if (onNavigatePage) onNavigatePage(pageId);
+    if (item.type === 'page') {
+      onNavigatePage?.(item.id);
+    } else {
+      onJumpSection?.(item.id);
+    }
   };
 
   return (
@@ -63,25 +83,28 @@ export default function Navbar({ activePage = 'home', bagCount = 0, onNavigatePa
       }`}
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex items-center justify-between">
-        <TechAlckLogo scrolled={scrolled} onClick={() => handlePageClick('home')} />
+        <TechAlckLogo scrolled={scrolled} onClick={() => onNavigatePage?.('home')} />
 
-        {/* Desktop Page Switcher + Section Links */}
+        {/* Full Desktop Navigation */}
         <nav className="hidden lg:flex items-center gap-7" aria-label="Primary navigation">
-          {navItems.map((item) => {
-            const active = activePage === item.id;
+          {NAV_ITEMS.map((item) => {
+            const isActive =
+              item.type === 'page'
+                ? activePage === item.id && (item.id !== 'home' || activeSection === 'home')
+                : activePage === 'home' && activeSection === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => handlePageClick(item.id)}
+                onClick={() => handleNavClick(item)}
                 className={`relative text-sm transition-colors duration-200 py-1 cursor-pointer ${
-                  active ? 'text-white font-semibold' : 'text-[#A7A9AC] hover:text-white'
+                  isActive ? 'text-white font-medium' : 'text-[#A7A9AC] hover:text-white'
                 }`}
               >
                 {item.label}
                 <span
                   className={`absolute left-0 -bottom-0.5 h-[1.5px] bg-white transition-all duration-300 ${
-                    active ? 'w-full' : 'w-0'
+                    isActive ? 'w-full' : 'w-0'
                   }`}
                 />
               </button>
@@ -94,7 +117,7 @@ export default function Navbar({ activePage = 'home', bagCount = 0, onNavigatePa
           {bagCount > 0 && (
             <button
               type="button"
-              onClick={() => handlePageClick('store')}
+              onClick={() => onNavigatePage?.('store')}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/25 bg-[#111111] text-white text-xs font-medium hover:border-white/60 transition-colors cursor-pointer"
             >
               <FaShoppingBag className="w-3.5 h-3.5" />
@@ -135,14 +158,12 @@ export default function Navbar({ activePage = 'home', bagCount = 0, onNavigatePa
             aria-label="Mobile navigation"
           >
             <div className="px-6 py-6 flex flex-col gap-3.5">
-              {navItems.map((item) => (
+              {NAV_ITEMS.map((item) => (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => handlePageClick(item.id)}
-                  className={`text-left text-base py-1.5 border-b border-white/5 cursor-pointer ${
-                    activePage === item.id ? 'text-white font-semibold' : 'text-[#A7A9AC]'
-                  }`}
+                  onClick={() => handleNavClick(item)}
+                  className="text-left text-base py-1.5 border-b border-white/5 text-[#E5E4E2] hover:text-white cursor-pointer"
                 >
                   {item.label}
                 </button>

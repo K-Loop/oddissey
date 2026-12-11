@@ -62,19 +62,35 @@ export default function App() {
     setRepairOpen(true);
   };
 
-  const navigatePage = (nextPage) => {
-    if (nextPage === activePage) return;
+  const navigatePage = (nextPage, scrollTargetId = null) => {
+    if (nextPage === activePage && !scrollTargetId) return;
+    if (nextPage === activePage && scrollTargetId) {
+      const el = document.getElementById(scrollTargetId);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
     const labels = {
-      home: 'Oddissey Split Home',
+      home: 'Oddissey Home',
       store: 'Electronics Store',
       service: 'Laptop Service Lab',
     };
     setRouteTarget(labels[nextPage]);
     setTimeout(() => {
       setActivePage(nextPage);
-      window.scrollTo({ top: 0, behavior: 'auto' });
       setRouteTarget(null);
+      setTimeout(() => {
+        if (scrollTargetId) {
+          const el = document.getElementById(scrollTargetId);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+      }, 60);
     }, 450);
+  };
+
+  const jumpToSection = (sectionId) => {
+    navigatePage('home', sectionId);
   };
 
   const handleDivisionNavigate = (label, url) => {
@@ -129,6 +145,7 @@ export default function App() {
         activePage={activePage}
         bagCount={bagCount}
         onNavigatePage={navigatePage}
+        onJumpSection={jumpToSection}
       />
 
       <AnimatePresence mode="wait">

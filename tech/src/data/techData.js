@@ -13,6 +13,26 @@ import {
   FaVolumeUp,
 } from 'react-icons/fa';
 
+import tvOledImg from '../assets/tv-oled.jpg';
+import pcSetupImg from '../assets/pc-setup.jpg';
+import pcCaseImg from '../assets/pc-case.jpg';
+import speakerImg from '../assets/speaker.jpg';
+import repairBoardImg from '../assets/repair-board.jpg';
+import repairDeskImg from '../assets/repair-desk.jpg';
+import repairScreenImg from '../assets/repair-screen.jpg';
+import repairLaptopImg from '../assets/repair-laptop.jpg';
+
+export const TECH_IMAGES = {
+  tvOledImg,
+  pcSetupImg,
+  pcCaseImg,
+  speakerImg,
+  repairBoardImg,
+  repairDeskImg,
+  repairScreenImg,
+  repairLaptopImg,
+};
+
 export const STORE_CATEGORIES = [
   'All',
   'Smart TVs',
@@ -33,6 +53,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 74,990',
     warranty: '2-Year Brand Warranty',
     badge: 'Flagship',
+    image: tvOledImg,
     icon: FaTv,
   },
   {
@@ -46,6 +67,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 32,490',
     warranty: '1-Year Brand Warranty',
     badge: 'Bestseller',
+    image: tvOledImg,
     icon: FaTv,
   },
   {
@@ -59,6 +81,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 98,990',
     warranty: '2-Year Brand Warranty',
     badge: 'New',
+    image: tvOledImg,
     icon: FaTv,
   },
   {
@@ -72,6 +95,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 6,490',
     warranty: '1-Year Replacement',
     badge: 'Popular',
+    image: pcCaseImg,
     icon: FaServer,
   },
   {
@@ -85,6 +109,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 4,850',
     warranty: '1-Year Replacement',
     badge: 'Airflow',
+    image: pcCaseImg,
     icon: FaServer,
   },
   {
@@ -98,6 +123,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 5,290',
     warranty: '1-Year Replacement',
     badge: 'Compact',
+    image: pcSetupImg,
     icon: FaServer,
   },
   {
@@ -111,6 +137,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 14,990',
     warranty: '1-Year Warranty',
     badge: 'Studio',
+    image: speakerImg,
     icon: FaVolumeUp,
   },
   {
@@ -124,6 +151,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 19,490',
     warranty: '1-Year Warranty',
     badge: 'Cinema',
+    image: speakerImg,
     icon: FaVolumeUp,
   },
   {
@@ -137,6 +165,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 28,990',
     warranty: '2-Year Warranty',
     badge: 'Audiophile',
+    image: speakerImg,
     icon: FaVolumeUp,
   },
   {
@@ -150,6 +179,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 18,990',
     warranty: '3-Year Warranty',
     badge: 'Creator',
+    image: pcSetupImg,
     icon: FaDesktop,
   },
   {
@@ -163,6 +193,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 3,490',
     warranty: '1-Year Warranty',
     badge: 'Essential',
+    image: pcCaseImg,
     icon: FaPlug,
   },
   {
@@ -176,6 +207,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 5,990',
     warranty: '1-Year Warranty',
     badge: 'Pro',
+    image: pcSetupImg,
     icon: FaKeyboard,
   },
 ];
@@ -196,6 +228,7 @@ export const REPAIR_SERVICES = [
     turnaround: 'Same Day • 2–3 Hrs',
     startingPrice: 'From ₹ 4,500',
     description: 'Original FHD, 2K & OLED laptop panel replacements with zero dead-pixel warranty.',
+    image: repairScreenImg,
     icon: FaLaptop,
   },
   {
@@ -204,6 +237,7 @@ export const REPAIR_SERVICES = [
     turnaround: '24–48 Hrs',
     startingPrice: 'From ₹ 2,200',
     description: 'BGA rework, power-IC, no-display, and short-circuit diagnostics under microscope.',
+    image: repairBoardImg,
     icon: FaMicrochip,
   },
   {
@@ -212,6 +246,7 @@ export const REPAIR_SERVICES = [
     turnaround: 'Same Day • 1–2 Hrs',
     startingPrice: 'From ₹ 1,800',
     description: 'OEM-grade laptop batteries, USB-C PD charging ports, and hinge restoration.',
+    image: repairLaptopImg,
     icon: FaBatteryFull,
   },
   {
@@ -220,6 +255,7 @@ export const REPAIR_SERVICES = [
     turnaround: 'Same Day • 90 Min',
     startingPrice: 'From ₹ 999',
     description: 'Ultrasonic fan cleaning and high-conductivity thermal paste for silent cooling.',
+    image: repairDeskImg,
     icon: FaFan,
   },
   {
@@ -228,6 +264,7 @@ export const REPAIR_SERVICES = [
     turnaround: 'Same Day • 60 Min',
     startingPrice: 'From ₹ 1,499',
     description: 'Clone your OS seamlessly onto ultra-fast Gen4 NVMe SSDs and DDR5 memory.',
+    image: repairBoardImg,
     icon: FaHdd,
   },
   {
@@ -236,6 +273,7 @@ export const REPAIR_SERVICES = [
     turnaround: 'Priority Bench',
     startingPrice: 'From ₹ 2,500',
     description: 'Ultrasonic PCB corrosion cleaning and secure sector-level data extraction.',
+    image: repairLaptopImg,
     icon: FaTint,
   },
 ];

@@ -54,7 +54,7 @@ export default function ServicePage({ onBackHome, onSwitchToStore }) {
               Oddissey <span className="italic font-medium text-[#525252]">Laptop Service Lab</span>
             </h1>
             <p className="mt-2 text-sm text-[#4A4A4A] font-light">
-              White Side &bull; Precision diagnostics, chip-level motherboard repair, and same-day component replacement.
+              Precision diagnostics, chip-level motherboard repair, and same-day component replacement.
             </p>
           </div>
 
@@ -63,7 +63,7 @@ export default function ServicePage({ onBackHome, onSwitchToStore }) {
             onClick={onSwitchToStore}
             className="px-5 py-2.5 rounded-full bg-[#050505] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#222222] transition-colors cursor-pointer"
           >
-            Shop Electronics Store (Black)
+            Shop Electronics Store
           </button>
         </div>
 
@@ -115,19 +115,27 @@ export default function ServicePage({ onBackHome, onSwitchToStore }) {
                     }`}
                   >
                     <div>
-                      <div className="flex items-center justify-between mb-3">
-                        <Icon className="w-5 h-5" />
+                      <div className="relative h-28 rounded-xl overflow-hidden mb-3.5 bg-black/5">
+                        <img
+                          src={srv.image}
+                          alt={srv.title}
+                          loading="lazy"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
                         <span
-                          className={`w-5 h-5 rounded-full flex items-center justify-center border ${
+                          className={`absolute top-2.5 right-2.5 w-6 h-6 rounded-full flex items-center justify-center border ${
                             checked
                               ? 'bg-white text-[#050505] border-white'
-                              : 'border-black/25'
+                              : 'bg-white/90 border-black/25'
                           }`}
                         >
                           {checked && <HiCheck className="w-3.5 h-3.5" />}
                         </span>
                       </div>
-                      <h3 className="text-base font-semibold">{srv.title}</h3>
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <h3 className="text-base font-semibold">{srv.title}</h3>
+                      </div>
                       <p
                         className={`mt-1.5 text-xs leading-relaxed ${
                           checked ? 'text-[#B8B8B8]' : 'text-[#4A4A4A]'

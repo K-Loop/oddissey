@@ -10,52 +10,8 @@ import {
   FaWhatsapp,
 } from 'react-icons/fa';
 import { HiArrowRight } from 'react-icons/hi';
+import { REPAIR_SERVICES } from '../data/techData';
 import { buildWhatsAppUrl } from './Navbar';
-
-const REPAIR_SERVICES = [
-  {
-    id: 'screen',
-    title: 'Screen & Display Replacement',
-    turnaround: 'Same Day • 2–3 Hrs',
-    description: 'Original FHD, 2K & OLED laptop panel replacements with zero dead-pixel warranty.',
-    icon: FaLaptop,
-  },
-  {
-    id: 'motherboard',
-    title: 'Motherboard & Chip-Level Fix',
-    turnaround: '24–48 Hrs',
-    description: 'BGA rework, power-IC, no-display, and short-circuit diagnostics under microscope.',
-    icon: FaMicrochip,
-  },
-  {
-    id: 'battery',
-    title: 'Battery & DC Jack Repair',
-    turnaround: 'Same Day • 1–2 Hrs',
-    description: 'OEM-grade laptop batteries, USB-C PD charging ports, and hinge restoration.',
-    icon: FaBatteryFull,
-  },
-  {
-    id: 'thermal',
-    title: 'Thermal Repaste & Fan Service',
-    turnaround: 'Same Day • 90 Min',
-    description: 'Ultrasonic fan cleaning and high-conductivity thermal paste for silent cooling.',
-    icon: FaFan,
-  },
-  {
-    id: 'upgrade',
-    title: 'NVMe SSD & RAM Upgrades',
-    turnaround: 'Same Day • 60 Min',
-    description: 'Clone your OS seamlessly onto ultra-fast Gen4 NVMe SSDs and DDR5 memory.',
-    icon: FaHdd,
-  },
-  {
-    id: 'liquid',
-    title: 'Liquid Spill & Data Recovery',
-    turnaround: 'Priority Bench',
-    description: 'Ultrasonic PCB corrosion cleaning and secure sector-level data extraction.',
-    icon: FaTint,
-  },
-];
 
 export default function Projects({ onBookRepair }) {
   return (
@@ -67,7 +23,7 @@ export default function Projects({ onBookRepair }) {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div>
             <span className="text-xs uppercase tracking-[0.26em] text-[#525252] font-semibold">
-              White Side &bull; Laptop Fixing Services
+              Laptop Fixing Services
             </span>
             <h2 className="font-['Cormorant_Garamond',serif] text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#050505] mt-2">
               Certified Laptop Repair Lab
@@ -102,19 +58,24 @@ export default function Projects({ onBookRepair }) {
                 className="group rounded-2xl bg-[#F6F6F6] border border-black/12 hover:border-black p-6 sm:p-7 flex flex-col justify-between transition-colors duration-300"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-5">
-                    <div className="relative w-12 h-12 rounded-xl bg-white border border-black/15 group-hover:bg-[#050505] group-hover:text-white flex items-center justify-center text-[#050505] transition-colors duration-300">
-                      <div className="pointer-events-none absolute -inset-1 rounded-xl border border-dashed border-black/0 group-hover:border-black/35 group-hover:rotate-45 transition-all duration-500" />
-                      <Icon className="w-5 h-5 group-hover:scale-110 transition-transform duration-300" />
-                    </div>
-                    <span className="text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-white border border-black/12 text-[#333333] font-medium">
+                  <div className="relative h-36 rounded-xl overflow-hidden mb-5 bg-black/5">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <span className="absolute top-2.5 right-2.5 text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-white/90 border border-black/12 text-[#050505] font-medium">
                       {item.turnaround}
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-semibold text-[#050505]">
-                    {item.title}
-                  </h3>
+                  <div className="flex items-center gap-2.5">
+                    <Icon className="w-4 h-4 text-[#050505] shrink-0" />
+                    <h3 className="text-lg font-semibold text-[#050505]">
+                      {item.title}
+                    </h3>
+                  </div>
                   <p className="mt-2 text-sm text-[#4A4A4A] leading-relaxed font-light">
                     {item.description}
                   </p>
