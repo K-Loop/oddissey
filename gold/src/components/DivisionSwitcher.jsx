@@ -2,7 +2,7 @@ import React from 'react';
 
 function getDivisionHref(target) {
   if (typeof window === 'undefined') return target === 'intro' ? '/' : `/${target}/`;
-  const { hostname, protocol } = window.location;
+  const { hostname } = window.location;
 
   if (hostname === 'localhost' || hostname === '127.0.0.1') {
     const portMap = { intro: 5173, salon: 5174, gold: 5175, tech: 5176 };
@@ -10,14 +10,6 @@ function getDivisionHref(target) {
     if (currentPort && currentPort !== '4173' && currentPort !== '8888') {
       return `http://${hostname}:${portMap[target]}`;
     }
-    return target === 'intro' ? '/' : `/${target}/`;
-  }
-
-  if (!hostname.endsWith('netlify.app')) {
-    const rootDomain = hostname.replace(/^(www|salon|gold|tech)\./, '');
-    return target === 'intro'
-      ? `${protocol}//${rootDomain}`
-      : `${protocol}//${target}.${rootDomain}`;
   }
 
   return target === 'intro' ? '/' : `/${target}/`;

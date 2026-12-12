@@ -10,19 +10,13 @@ function resolveDivisionUrl(subdomain, envUrl, localPort) {
   if (envUrl) return envUrl;
   if (typeof window === 'undefined') return `/${subdomain}/`;
 
-  const { hostname, protocol } = window.location;
+  const { hostname } = window.location;
 
   if (hostname === 'localhost' || hostname === '127.0.0.1') {
     const currentPort = window.location.port;
     if (currentPort && currentPort !== '4173' && currentPort !== '8888') {
       return `http://${hostname}:${localPort}`;
     }
-    return `/${subdomain}/`;
-  }
-
-  if (!hostname.endsWith('netlify.app')) {
-    const rootDomain = hostname.replace(/^(www|salon|gold|tech)\./, '');
-    return `${protocol}//${subdomain}.${rootDomain}`;
   }
 
   return `/${subdomain}/`;
