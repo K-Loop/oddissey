@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FaCoins, FaCut, FaLock, FaMicrochip, FaSignOutAlt, FaSync } from 'react-icons/fa';
-import { API_BASE, apiRequest } from './api/client';
+import { apiRequest } from './api/client';
 import oddisseyLogo from './assets/oddissey-logo.png';
 import SalonAdminTab from './components/SalonAdminTab';
 import GoldAdminTab from './components/GoldAdminTab';
@@ -112,10 +112,8 @@ export default function App() {
           </form>
 
           <div className="mt-5 pt-4 border-t border-white/10 text-[11px] text-[#A7A9AC] flex items-center justify-between">
-            <span>API: {API_BASE}</span>
-            <span className={health.ok ? 'text-emerald-400' : 'text-amber-400'}>
-              {health.ok ? '● Backend Online' : '● Start backend/server.js'}
-            </span>
+            <span>Demo Mode (Frontend)</span>
+            <span className="text-emerald-400">● Ready</span>
           </div>
         </div>
       </div>
@@ -146,14 +144,8 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-3">
-            <span
-              className={`px-3 py-1 rounded-full text-[11px] border ${
-                health.ok
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                  : 'bg-red-500/10 border-red-500/30 text-red-300'
-              }`}
-            >
-              {health.ok ? '● API Connected' : '● API Offline'}
+            <span className="px-3 py-1 rounded-full text-[11px] border bg-emerald-500/10 border-emerald-500/30 text-emerald-300">
+              ● Frontend Demo Mode
             </span>
             <button
               type="button"

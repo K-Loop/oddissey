@@ -1,18 +1,402 @@
-export const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const STORAGE_KEY = 'oddissey_admin_demo_db_v1';
+const ADMIN_PASSCODE = 'oddissey2026';
+const ADMIN_TOKEN = 'oddissey-demo-session-token';
 
-export async function apiRequest(path, { method = 'GET', body, token } = {}) {
-  const headers = { 'Content-Type': 'application/json' };
-  if (token) headers['x-admin-token'] = token;
+const INITIAL_DB = {
+  salon: {
+    settings: {
+      brandName: 'Oddissey Salon',
+      tagline: 'Style. Craft. Legacy.',
+      phone: '+1 (555) 019-2834',
+      whatsapp: '15550192834',
+      address: '428 Atelier Avenue, Mayfair District',
+      hours: 'Tue - Sun: 10:00 AM - 8:00 PM',
+    },
+    bookings: [
+      {
+        id: 'sal-101',
+        name: 'Arjun Kapoor',
+        phone: '+91 98765 11223',
+        service: 'Signature Cuts',
+        date: '2026-12-30',
+        time: '11:00 AM',
+        status: 'Confirmed',
+      },
+      {
+        id: 'sal-102',
+        name: 'Vikram Singh',
+        phone: '+91 98201 44556',
+        service: 'Hot-Towel Shave',
+        date: '2026-12-30',
+        time: '2:30 PM',
+        status: 'Pending',
+      },
+      {
+        id: 'sal-103',
+        name: 'Rohan Malhotra',
+        phone: '+91 98111 77889',
+        service: 'Beard Sculpting',
+        date: '2026-12-31',
+        time: '4:30 PM',
+        status: 'Completed',
+      },
+    ],
+  },
+  gold: {
+    rates: {
+      rate24k: 7420,
+      rate22k: 6800,
+      rate18k: 5565,
+      lastUpdated: 'Today, 10:30 AM IST (Demo)',
+    },
+    valuations: [
+      {
+        id: 'gld-201',
+        name: 'Priya Sharma',
+        phone: '+91 98765 43210',
+        weight: 32,
+        city: 'Mumbai',
+        service: 'Sell Old Gold',
+        status: 'New',
+      },
+      {
+        id: 'gld-202',
+        name: 'Rohit Mehta',
+        phone: '+91 98450 99887',
+        weight: 55,
+        city: 'Delhi NCR',
+        service: 'Release Pledged Gold',
+        status: 'Contacted',
+      },
+      {
+        id: 'gld-203',
+        name: 'Anitha Krishnan',
+        phone: '+91 97400 12345',
+        weight: 18,
+        city: 'Bengaluru',
+        service: 'Gold Coins & Bars',
+        status: 'Completed',
+      },
+    ],
+    branches: [
+      {
+        id: 'mumbai',
+        city: 'Mumbai',
+        name: 'Oddissey Flagship — Bandra Kurla Complex',
+        address: 'Suite 402, Crest Tower, G Block BKC, Mumbai 400051',
+        phone: '+91 98765 43210',
+      },
+      {
+        id: 'delhi',
+        city: 'Delhi NCR',
+        name: 'Oddissey Private Lounge — Connaught Place',
+        address: '14 Inner Circle, Block B, Connaught Place, New Delhi 110001',
+        phone: '+91 98765 43211',
+      },
+      {
+        id: 'bengaluru',
+        city: 'Bengaluru',
+        name: 'Oddissey Exchange — Indiranagar',
+        address: '72, 100 Feet Road, HAL 2nd Stage, Indiranagar, Bengaluru 560038',
+        phone: '+91 98765 43212',
+      },
+    ],
+  },
+  tech: {
+    products: [
+      {
+        id: 'oled-55',
+        sku: 'OD-TV-5501',
+        category: 'Smart TVs',
+        name: '55" 4K OLED Cinema Smart TV',
+        brand: 'Oddissey Vision',
+        spec: '120Hz Dolby Vision • Ultra-Slim Bezel • HDMI 2.1',
+        priceValue: 74990,
+        inStock: true,
+      },
+      {
+        id: 'qled-43',
+        sku: 'OD-TV-4302',
+        category: 'Smart TVs',
+        name: '43" 4K QLED Pro Google TV',
+        brand: 'Oddissey Vision',
+        spec: 'HDR10+ • 40W Dolby Atmos • Voice Remote',
+        priceValue: 32490,
+        inStock: true,
+      },
+      {
+        id: 'cab-obsidian',
+        sku: 'OD-CB-01',
+        category: 'PC Cabinets',
+        name: 'Obsidian ATX Tempered Glass Cabinet',
+        brand: 'Oddissey Rig',
+        spec: 'Dual-Chamber • 4x ARGB PWM Fans • USB-C Front I/O',
+        priceValue: 6490,
+        inStock: true,
+      },
+      {
+        id: 'spk-studio',
+        sku: 'OD-SP-01',
+        category: 'Speakers',
+        name: 'Studio Reference 2.0 Monitor Speakers',
+        brand: 'Oddissey Acoustics',
+        spec: '120W RMS • Bluetooth 5.3 • Optical & TRS Inputs',
+        priceValue: 14990,
+        inStock: true,
+      },
+      {
+        id: 'elec-monitor',
+        sku: 'OD-EL-01',
+        category: 'Electronic Items',
+        name: '27" QHD 165Hz IPS Creator Monitor',
+        brand: 'Oddissey Display',
+        spec: '99% sRGB • Height-Adjustable Stand • 1ms',
+        priceValue: 18990,
+        inStock: true,
+      },
+    ],
+    repairs: [
+      {
+        id: 'rep-301',
+        name: 'Sneha Reddy',
+        phone: '+91 98801 55667',
+        brand: 'Apple MacBook',
+        device: 'MacBook Pro 14 M2',
+        service: 'Motherboard & Chip-Level Fix',
+        issue: 'No power after accidental coffee spill',
+        status: 'In Repair',
+      },
+      {
+        id: 'rep-302',
+        name: 'Rahul Verma',
+        phone: '+91 99100 33445',
+        brand: 'Dell XPS / Inspiron',
+        device: 'Dell XPS 15 9520',
+        service: 'Screen & Display Replacement',
+        issue: 'Cracked OLED panel corner',
+        status: 'Received',
+      },
+    ],
+  },
+};
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  });
-
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
+function readDb() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DB));
+      return structuredClone(INITIAL_DB);
+    }
+    return JSON.parse(raw);
+  } catch {
+    return structuredClone(INITIAL_DB);
   }
-  return data;
+}
+
+function writeDb(db) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  } catch {
+    // Ignore storage quota restrictions
+  }
+}
+
+function matchesQuery(item, q, fields) {
+  if (!q) return true;
+  const needle = q.toLowerCase();
+  return fields.some((f) => String(item[f] || '').toLowerCase().includes(needle));
+}
+
+export async function apiRequest(path, { method = 'GET', body } = {}) {
+  const [pathname, queryStr = ''] = path.split('?');
+  const params = new URLSearchParams(queryStr);
+  const db = readDb();
+
+  if (pathname === '/api/health') {
+    return {
+      ok: true,
+      counts: {
+        salonBookings: db.salon.bookings.length,
+        goldValuations: db.gold.valuations.length,
+        goldBranches: db.gold.branches.length,
+        techProducts: db.tech.products.length,
+        techRepairs: db.tech.repairs.length,
+      },
+    };
+  }
+
+  if (pathname === '/api/auth/login' && method === 'POST') {
+    if (body?.passcode === ADMIN_PASSCODE) {
+      return { ok: true, token: ADMIN_TOKEN };
+    }
+    throw new Error('Invalid passcode (use oddissey2026)');
+  }
+
+  // SALON
+  if (pathname === '/api/salon/settings') {
+    if (method === 'PUT') {
+      db.salon.settings = { ...db.salon.settings, ...body };
+      writeDb(db);
+    }
+    return db.salon.settings;
+  }
+
+  if (pathname === '/api/salon/bookings') {
+    if (method === 'POST') {
+      const item = {
+        id: `sal-${Date.now().toString(36)}`,
+        name: body?.name || 'Guest',
+        phone: body?.phone || '',
+        service: body?.service || 'Signature Cuts',
+        date: body?.date || new Date().toISOString().slice(0, 10),
+        time: body?.time || '11:00 AM',
+        status: body?.status || 'Confirmed',
+      };
+      db.salon.bookings.unshift(item);
+      writeDb(db);
+      return item;
+    }
+    const status = params.get('status');
+    const service = params.get('service');
+    const date = params.get('date');
+    const q = params.get('q');
+    return db.salon.bookings.filter((b) => {
+      if (status && status !== 'All' && b.status !== status) return false;
+      if (service && service !== 'All' && b.service !== service) return false;
+      if (date && b.date !== date) return false;
+      return matchesQuery(b, q, ['name', 'phone', 'service']);
+    });
+  }
+
+  if (pathname.startsWith('/api/salon/bookings/')) {
+    const id = pathname.split('/').pop();
+    if (method === 'PATCH') {
+      db.salon.bookings = db.salon.bookings.map((b) => (b.id === id ? { ...b, ...body } : b));
+      writeDb(db);
+      return { ok: true };
+    }
+    if (method === 'DELETE') {
+      db.salon.bookings = db.salon.bookings.filter((b) => b.id !== id);
+      writeDb(db);
+      return { ok: true };
+    }
+  }
+
+  // GOLD
+  if (pathname === '/api/gold/rates') {
+    if (method === 'PUT') {
+      db.gold.rates = { ...db.gold.rates, ...body };
+      writeDb(db);
+    }
+    return db.gold.rates;
+  }
+
+  if (pathname === '/api/gold/valuations') {
+    const city = params.get('city');
+    const service = params.get('service');
+    const status = params.get('status');
+    const q = params.get('q');
+    return db.gold.valuations.filter((v) => {
+      if (city && city !== 'All' && v.city !== city) return false;
+      if (service && service !== 'All' && v.service !== service) return false;
+      if (status && status !== 'All' && v.status !== status) return false;
+      return matchesQuery(v, q, ['name', 'phone', 'city', 'service']);
+    });
+  }
+
+  if (pathname.startsWith('/api/gold/valuations/')) {
+    const id = pathname.split('/').pop();
+    if (method === 'PATCH') {
+      db.gold.valuations = db.gold.valuations.map((v) => (v.id === id ? { ...v, ...body } : v));
+      writeDb(db);
+      return { ok: true };
+    }
+    if (method === 'DELETE') {
+      db.gold.valuations = db.gold.valuations.filter((v) => v.id !== id);
+      writeDb(db);
+      return { ok: true };
+    }
+  }
+
+  if (pathname === '/api/gold/branches') {
+    if (method === 'POST') {
+      const branch = { id: `br-${Date.now().toString(36)}`, ...body };
+      db.gold.branches.push(branch);
+      writeDb(db);
+      return branch;
+    }
+    return db.gold.branches;
+  }
+
+  if (pathname.startsWith('/api/gold/branches/') && method === 'DELETE') {
+    const id = pathname.split('/').pop();
+    db.gold.branches = db.gold.branches.filter((b) => b.id !== id);
+    writeDb(db);
+    return { ok: true };
+  }
+
+  // TECH
+  if (pathname === '/api/tech/products') {
+    if (method === 'POST') {
+      const product = {
+        id: `prd-${Date.now().toString(36)}`,
+        sku: body?.sku || `OD-${Math.floor(1000 + Math.random() * 9000)}`,
+        inStock: true,
+        ...body,
+      };
+      db.tech.products.unshift(product);
+      writeDb(db);
+      return product;
+    }
+    const category = params.get('category');
+    const inStock = params.get('inStock');
+    const q = params.get('q');
+    return db.tech.products.filter((p) => {
+      if (category && category !== 'All' && p.category !== category) return false;
+      if (inStock === 'true' && !p.inStock) return false;
+      if (inStock === 'false' && p.inStock) return false;
+      return matchesQuery(p, q, ['name', 'sku', 'brand', 'spec', 'category']);
+    });
+  }
+
+  if (pathname.startsWith('/api/tech/products/')) {
+    const id = pathname.split('/').pop();
+    if (method === 'PATCH') {
+      db.tech.products = db.tech.products.map((p) => (p.id === id ? { ...p, ...body } : p));
+      writeDb(db);
+      return { ok: true };
+    }
+    if (method === 'DELETE') {
+      db.tech.products = db.tech.products.filter((p) => p.id !== id);
+      writeDb(db);
+      return { ok: true };
+    }
+  }
+
+  if (pathname === '/api/tech/repairs') {
+    const brand = params.get('brand');
+    const status = params.get('status');
+    const q = params.get('q');
+    return db.tech.repairs.filter((r) => {
+      if (brand && brand !== 'All' && r.brand !== brand) return false;
+      if (status && status !== 'All' && r.status !== status) return false;
+      return matchesQuery(r, q, ['name', 'phone', 'brand', 'device', 'service', 'issue']);
+    });
+  }
+
+  if (pathname.startsWith('/api/tech/repairs/')) {
+    const id = pathname.split('/').pop();
+    if (method === 'PATCH') {
+      db.tech.repairs = db.tech.repairs.map((r) => (r.id === id ? { ...r, ...body } : r));
+      writeDb(db);
+      return { ok: true };
+    }
+    if (method === 'DELETE') {
+      db.tech.repairs = db.tech.repairs.filter((r) => r.id !== id);
+      writeDb(db);
+      return { ok: true };
+    }
+  }
+
+  return {};
 }

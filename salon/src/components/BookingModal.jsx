@@ -38,18 +38,8 @@ export default function BookingModal({ isOpen, initialService = '', onClose }) {
 
   if (!isOpen) return null;
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    try {
-      const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-      await fetch(`${apiBase}/api/salon/bookings`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-    } catch {
-      // Fallback gracefully when backend is offline
-    }
     setSubmitted(true);
   };
 

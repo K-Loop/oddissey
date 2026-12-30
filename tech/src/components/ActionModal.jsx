@@ -21,25 +21,8 @@ export default function ActionModal({ isOpen, serviceLabel, onClose }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, onClose]);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    try {
-      const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-      await fetch(`${apiBase}/api/tech/repairs`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: formData.name,
-          phone: formData.phone,
-          brand: 'Laptop',
-          device: formData.device,
-          service: serviceLabel || 'Laptop Diagnostics',
-          issue: formData.issue,
-        }),
-      });
-    } catch {
-      // Fallback gracefully when backend is offline
-    }
     setSubmitted(true);
   };
 

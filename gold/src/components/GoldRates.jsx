@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { HiOutlineCalculator, HiOutlineInformationCircle, HiTrendingUp } from 'react-icons/hi';
 
@@ -10,19 +10,9 @@ const DEFAULT_RATES = {
 };
 
 export default function GoldRates() {
-  const [liveRates, setLiveRates] = useState(DEFAULT_RATES);
+  const liveRates = DEFAULT_RATES;
   const [selectedKarat, setSelectedKarat] = useState('22K');
   const [grams, setGrams] = useState(25);
-
-  useEffect(() => {
-    const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-    fetch(`${apiBase}/api/gold/rates`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data && data.rate24k) setLiveRates(data);
-      })
-      .catch(() => {});
-  }, []);
 
   const DEMO_RATES = [
     {
