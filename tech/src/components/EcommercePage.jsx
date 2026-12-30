@@ -1,9 +1,16 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { FaPlus, FaShoppingBag, FaWhatsapp } from 'react-icons/fa';
+import { FaDesktop, FaPlus, FaServer, FaShoppingBag, FaTv, FaVolumeUp, FaWhatsapp } from 'react-icons/fa';
 import { HiArrowLeft, HiMinus, HiSearch, HiTrash, HiX } from 'react-icons/hi';
-import { STORE_CATEGORIES, STORE_PRODUCTS } from '../data/techData';
+import { STORE_CATEGORIES, STORE_PRODUCTS, TECH_IMAGES } from '../data/techData';
 import { buildWhatsAppUrl } from './Navbar';
+
+const CATEGORY_FALLBACK = {
+  'Smart TVs': { image: TECH_IMAGES.tvOledImg, icon: FaTv },
+  'PC Cabinets': { image: TECH_IMAGES.pcCaseImg, icon: FaServer },
+  Speakers: { image: TECH_IMAGES.speakerImg, icon: FaVolumeUp },
+  'Electronic Items': { image: TECH_IMAGES.pcSetupImg, icon: FaDesktop },
+};
 
 export default function EcommercePage({
   bag,
@@ -14,14 +21,39 @@ export default function EcommercePage({
   onBackHome,
   onSwitchToService,
 }) {
+  const [products, setProducts] = useState(STORE_PRODUCTS);
   const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('featured');
   const [bagOpen, setBagOpen] = useState(false);
 
+  useEffect(() => {
+    const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    fetch(`${apiBase}/api/tech/products`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          const mapped = data
+            .filter((item) => item.inStock !== false)
+            .map((item) => {
+              const localMatch = STORE_PRODUCTS.find((p) => p.id === item.id || p.sku === item.sku);
+              const fb = CATEGORY_FALLBACK[item.category] || CATEGORY_FALLBACK['Electronic Items'];
+              return {
+                ...item,
+                price: `₹ ${Number(item.priceValue).toLocaleString('en-IN')}`,
+                image: localMatch?.image || fb.image,
+                icon: localMatch?.icon || fb.icon,
+              };
+            });
+          setProducts(mapped);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
-    let list = STORE_PRODUCTS.filter((p) => {
+    let list = products.filter((p) => {
       const matchCat = category === 'All' || p.category === category;
       const matchQuery =
         !q ||

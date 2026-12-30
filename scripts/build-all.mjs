@@ -10,6 +10,7 @@ const apps = [
   { name: 'salon', target: resolve(outDir, 'salon') },
   { name: 'gold', target: resolve(outDir, 'gold') },
   { name: 'tech', target: resolve(outDir, 'tech') },
+  { name: 'admin', target: resolve(outDir, 'admin') },
 ];
 
 rmSync(outDir, { recursive: true, force: true });

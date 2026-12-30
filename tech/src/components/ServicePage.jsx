@@ -25,8 +25,25 @@ export default function ServicePage({ onBackHome, onSwitchToStore }) {
     }\nName: ${formData.name || 'Customer'}`
   );
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    try {
+      const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      await fetch(`${apiBase}/api/tech/repairs`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formData.name,
+          phone: formData.phone,
+          brand: selectedBrand,
+          device: formData.model || selectedBrand,
+          service: selectedIssues.join(', ') || 'Diagnostics',
+          issue: formData.notes || 'Requested via Service Page',
+        }),
+      });
+    } catch {
+      // Fallback gracefully when backend is offline
+    }
     setSubmitted(true);
   };
 

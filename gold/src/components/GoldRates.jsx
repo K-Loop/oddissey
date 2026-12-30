@@ -1,40 +1,58 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { HiOutlineCalculator, HiOutlineInformationCircle, HiTrendingUp } from 'react-icons/hi';
 
-const DEMO_RATES = [
-  {
-    karat: '24K',
-    title: '24K Gold',
-    purity: '999.9 Pure Bullion',
-    rateValue: 7420,
-    rate: '₹ 7,420',
-    unit: '/ gm',
-    badge: 'Benchmark',
-  },
-  {
-    karat: '22K',
-    title: '22K Gold',
-    purity: '916 Hallmarked Jewellery',
-    rateValue: 6800,
-    rate: '₹ 6,800',
-    unit: '/ gm',
-    badge: 'Most Popular',
-  },
-  {
-    karat: '18K',
-    title: '18K Gold',
-    purity: '750 Fine Jewellery',
-    rateValue: 5565,
-    rate: '₹ 5,565',
-    unit: '/ gm',
-    badge: 'Standard',
-  },
-];
+const DEFAULT_RATES = {
+  rate24k: 7420,
+  rate22k: 6800,
+  rate18k: 5565,
+  lastUpdated: 'Today, 10:30 AM IST (Sample)',
+};
 
 export default function GoldRates() {
+  const [liveRates, setLiveRates] = useState(DEFAULT_RATES);
   const [selectedKarat, setSelectedKarat] = useState('22K');
   const [grams, setGrams] = useState(25);
+
+  useEffect(() => {
+    const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    fetch(`${apiBase}/api/gold/rates`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && data.rate24k) setLiveRates(data);
+      })
+      .catch(() => {});
+  }, []);
+
+  const DEMO_RATES = [
+    {
+      karat: '24K',
+      title: '24K Gold',
+      purity: '999.9 Pure Bullion',
+      rateValue: liveRates.rate24k,
+      rate: `₹ ${Number(liveRates.rate24k).toLocaleString('en-IN')}`,
+      unit: '/ gm',
+      badge: 'Benchmark',
+    },
+    {
+      karat: '22K',
+      title: '22K Gold',
+      purity: '916 Hallmarked Jewellery',
+      rateValue: liveRates.rate22k,
+      rate: `₹ ${Number(liveRates.rate22k).toLocaleString('en-IN')}`,
+      unit: '/ gm',
+      badge: 'Most Popular',
+    },
+    {
+      karat: '18K',
+      title: '18K Gold',
+      purity: '750 Fine Jewellery',
+      rateValue: liveRates.rate18k,
+      rate: `₹ ${Number(liveRates.rate18k).toLocaleString('en-IN')}`,
+      unit: '/ gm',
+      badge: 'Standard',
+    },
+  ];
 
   const activeRate = DEMO_RATES.find((r) => r.karat === selectedKarat) || DEMO_RATES[1];
   const estimatedTotal = Math.round(activeRate.rateValue * (Number(grams) || 0));
@@ -62,7 +80,7 @@ export default function GoldRates() {
 
             <div className="text-left md:text-right">
               <span className="inline-block px-3 py-1 rounded-full bg-[#171717] border border-[#C0C0C0]/25 text-xs text-[#E5E4E2]">
-                Last Updated: Today, 10:30 AM IST (Sample)
+                Last Updated: {liveRates.lastUpdated}
               </span>
             </div>
           </div>

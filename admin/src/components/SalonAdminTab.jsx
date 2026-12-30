@@ -1,0 +1,364 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { FaPlus, FaSave, FaSearch, FaTrash, FaWhatsapp } from 'react-icons/fa';
+import { apiRequest } from '../api/client';
+
+const STATUS_OPTIONS = ['All', 'Pending', 'Confirmed', 'Completed', 'Cancelled'];
+const SERVICE_OPTIONS = [
+  'All',
+  'Signature Cuts',
+  'Beard Sculpting',
+  'Hot-Towel Shave',
+  'Dermal & Scalp Care',
+  'Groom & Event Styling',
+];
+
+export default function SalonAdminTab({ token, onToast }) {
+  const [bookings, setBookings] = useState([]);
+  const [settings, setSettings] = useState({
+    brandName: 'Oddissey Salon',
+    tagline: 'Style. Craft. Legacy.',
+    phone: '',
+    whatsapp: '',
+    address: '',
+    hours: '',
+  });
+  const [filters, setFilters] = useState({ q: '', status: 'All', service: 'All', date: '' });
+  const [newBooking, setNewBooking] = useState({
+    name: '',
+    phone: '',
+    service: 'Signature Cuts',
+    date: '',
+    time: '11:00 AM',
+  });
+  const [showAdd, setShowAdd] = useState(false);
+
+  const loadData = useCallback(async () => {
+    try {
+      const params = new URLSearchParams();
+      if (filters.status !== 'All') params.set('status', filters.status);
+      if (filters.service !== 'All') params.set('service', filters.service);
+      if (filters.date) params.set('date', filters.date);
+      if (filters.q.trim()) params.set('q', filters.q.trim());
+
+      const [bList, sData] = await Promise.all([
+        apiRequest(`/api/salon/bookings?${params.toString()}`),
+        apiRequest('/api/salon/settings'),
+      ]);
+      setBookings(bList);
+      setSettings(sData);
+    } catch (err) {
+      onToast(err.message, true);
+    }
+  }, [filters, onToast]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const updateStatus = async (id, status) => {
+    try {
+      await apiRequest(`/api/salon/bookings/${id}`, {
+        method: 'PATCH',
+        body: { status },
+        token,
+      });
+      onToast(`Booking updated to ${status}`);
+      loadData();
+    } catch (err) {
+      onToast(err.message, true);
+    }
+  };
+
+  const deleteBooking = async (id) => {
+    try {
+      await apiRequest(`/api/salon/bookings/${id}`, { method: 'DELETE', token });
+      onToast('Booking removed');
+      loadData();
+    } catch (err) {
+      onToast(err.message, true);
+    }
+  };
+
+  const handleAddBooking = async (e) => {
+    e.preventDefault();
+    try {
+      await apiRequest('/api/salon/bookings', {
+        method: 'POST',
+        body: { ...newBooking, status: 'Confirmed' },
+      });
+      setNewBooking({ name: '', phone: '', service: 'Signature Cuts', date: '', time: '11:00 AM' });
+      setShowAdd(false);
+      onToast('New salon booking created');
+      loadData();
+    } catch (err) {
+      onToast(err.message, true);
+    }
+  };
+
+  const saveSettings = async (e) => {
+    e.preventDefault();
+    try {
+      await apiRequest('/api/salon/settings', {
+        method: 'PUT',
+        body: settings,
+        token,
+      });
+      onToast('Salon brand settings saved');
+    } catch (err) {
+      onToast(err.message, true);
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* Bookings Filter & Actions */}
+      <div className="rounded-2xl bg-[#111111] border border-[#D4AF37]/20 p-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-white/10">
+          <div>
+            <h2 className="font-['Cormorant_Garamond',serif] text-2xl sm:text-3xl font-semibold text-white">
+              Salon Bookings &amp; Chair Reservations
+            </h2>
+            <p className="text-xs text-[#A7A9AC] mt-0.5">
+              Filter by status, service, date, or guest name/phone.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowAdd((p) => !p)}
+            className="self-start inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#F5D477] text-[#050505] text-xs font-semibold cursor-pointer"
+          >
+            <FaPlus className="w-3 h-3" />
+            <span>{showAdd ? 'Cancel' : 'Add Booking'}</span>
+          </button>
+        </div>
+
+        {/* Add Booking Inline Form */}
+        {showAdd && (
+          <form onSubmit={handleAddBooking} className="mt-5 p-4 rounded-xl bg-[#080808] border border-[#D4AF37]/25 grid grid-cols-1 sm:grid-cols-5 gap-3">
+            <input
+              type="text"
+              required
+              placeholder="Client Name"
+              value={newBooking.name}
+              onChange={(e) => setNewBooking({ ...newBooking, name: e.target.value })}
+              className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-xs text-white"
+            />
+            <input
+              type="tel"
+              required
+              placeholder="Phone"
+              value={newBooking.phone}
+              onChange={(e) => setNewBooking({ ...newBooking, phone: e.target.value })}
+              className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-xs text-white"
+            />
+            <select
+              value={newBooking.service}
+              onChange={(e) => setNewBooking({ ...newBooking, service: e.target.value })}
+              className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-xs text-white"
+            >
+              {SERVICE_OPTIONS.filter((s) => s !== 'All').map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+            <input
+              type="date"
+              required
+              value={newBooking.date}
+              onChange={(e) => setNewBooking({ ...newBooking, date: e.target.value })}
+              className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-xs text-white [color-scheme:dark]"
+            />
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-lg bg-white text-[#050505] text-xs font-semibold cursor-pointer"
+            >
+              Save Booking
+            </button>
+          </form>
+        )}
+
+        {/* Filter Bar */}
+        <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="relative">
+            <FaSearch className="w-3.5 h-3.5 text-[#A7A9AC] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder="Search guest or phone..."
+              value={filters.q}
+              onChange={(e) => setFilters({ ...filters, q: e.target.value })}
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#080808] border border-white/12 text-xs text-white focus:outline-none focus:border-[#D4AF37]"
+            />
+          </div>
+          <select
+            value={filters.status}
+            onChange={(e) => setFilters({ ...filters, status: e.target.value })}
+            className="px-3 py-2 rounded-xl bg-[#080808] border border-white/12 text-xs text-white"
+          >
+            {STATUS_OPTIONS.map((s) => (
+              <option key={s} value={s}>Status: {s}</option>
+            ))}
+          </select>
+          <select
+            value={filters.service}
+            onChange={(e) => setFilters({ ...filters, service: e.target.value })}
+            className="px-3 py-2 rounded-xl bg-[#080808] border border-white/12 text-xs text-white"
+          >
+            {SERVICE_OPTIONS.map((s) => (
+              <option key={s} value={s}>Service: {s}</option>
+            ))}
+          </select>
+          <input
+            type="date"
+            value={filters.date}
+            onChange={(e) => setFilters({ ...filters, date: e.target.value })}
+            className="px-3 py-2 rounded-xl bg-[#080808] border border-white/12 text-xs text-white [color-scheme:dark]"
+          />
+        </div>
+
+        {/* Bookings Table */}
+        <div className="mt-5 overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-white/10 text-[#A7A9AC] uppercase tracking-wider">
+                <th className="py-3 pr-4">Guest</th>
+                <th className="py-3 pr-4">Service</th>
+                <th className="py-3 pr-4">Date &amp; Time</th>
+                <th className="py-3 pr-4">Status</th>
+                <th className="py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {bookings.length === 0 ? (
+                <tr>
+                  <td colSpan="5" className="py-8 text-center text-[#A7A9AC]">
+                    No salon bookings match the current filters.
+                  </td>
+                </tr>
+              ) : (
+                bookings.map((b) => (
+                  <tr key={b.id} className="hover:bg-white/[0.02]">
+                    <td className="py-3.5 pr-4">
+                      <p className="font-semibold text-white">{b.name}</p>
+                      <p className="text-[#A7A9AC]">{b.phone}</p>
+                    </td>
+                    <td className="py-3.5 pr-4 text-[#F5D477]">{b.service}</td>
+                    <td className="py-3.5 pr-4 text-[#E5E4E2]">
+                      {b.date} &bull; {b.time}
+                    </td>
+                    <td className="py-3.5 pr-4">
+                      <select
+                        value={b.status}
+                        onChange={(e) => updateStatus(b.id, e.target.value)}
+                        className="px-2.5 py-1 rounded-lg bg-[#171717] border border-[#D4AF37]/30 text-xs text-white"
+                      >
+                        {STATUS_OPTIONS.filter((s) => s !== 'All').map((s) => (
+                          <option key={s} value={s}>{s}</option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="py-3.5 text-right space-x-2 whitespace-nowrap">
+                      <a
+                        href={`https://wa.me/${b.phone.replace(/\D/g, '')}?text=${encodeURIComponent(
+                          `Hello ${b.name}, confirming your ${b.service} appointment at Oddissey Salon on ${b.date} at ${b.time}.`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#171717] border border-white/15 text-[#F5D477] hover:bg-[#D4AF37] hover:text-[#050505] transition-colors"
+                        title="Message on WhatsApp"
+                      >
+                        <FaWhatsapp className="w-3.5 h-3.5" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => deleteBooking(b.id)}
+                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#171717] border border-white/15 text-[#A7A9AC] hover:text-red-400 cursor-pointer"
+                        title="Delete booking"
+                      >
+                        <FaTrash className="w-3 h-3" />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Salon Brand & Contact Settings */}
+      <form onSubmit={saveSettings} className="rounded-2xl bg-[#111111] border border-[#D4AF37]/20 p-6">
+        <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
+          <div>
+            <h3 className="font-['Cormorant_Garamond',serif] text-2xl font-semibold text-white">
+              Salon Brand &amp; Contact Settings
+            </h3>
+            <p className="text-xs text-[#A7A9AC]">Update salon contact details &amp; tagline.</p>
+          </div>
+          <button
+            type="submit"
+            className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white text-[#050505] text-xs font-semibold cursor-pointer"
+          >
+            <FaSave className="w-3.5 h-3.5" />
+            <span>Save Settings</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+          <div>
+            <label className="block text-[#A7A9AC] mb-1">Brand Name</label>
+            <input
+              type="text"
+              value={settings.brandName || ''}
+              onChange={(e) => setSettings({ ...settings, brandName: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-white/12 text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-[#A7A9AC] mb-1">Tagline</label>
+            <input
+              type="text"
+              value={settings.tagline || ''}
+              onChange={(e) => setSettings({ ...settings, tagline: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-white/12 text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-[#A7A9AC] mb-1">Phone</label>
+            <input
+              type="text"
+              value={settings.phone || ''}
+              onChange={(e) => setSettings({ ...settings, phone: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-white/12 text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-[#A7A9AC] mb-1">WhatsApp Number (Digits)</label>
+            <input
+              type="text"
+              value={settings.whatsapp || ''}
+              onChange={(e) => setSettings({ ...settings, whatsapp: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-white/12 text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-[#A7A9AC] mb-1">Address</label>
+            <input
+              type="text"
+              value={settings.address || ''}
+              onChange={(e) => setSettings({ ...settings, address: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-white/12 text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-[#A7A9AC] mb-1">Working Hours</label>
+            <input
+              type="text"
+              value={settings.hours || ''}
+              onChange={(e) => setSettings({ ...settings, hours: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-white/12 text-white"
+            />
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+}

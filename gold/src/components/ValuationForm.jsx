@@ -40,7 +40,7 @@ export default function ValuationForm({ preselectedService = '' }) {
     return nextErrors;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
@@ -48,6 +48,16 @@ export default function ValuationForm({ preselectedService = '' }) {
       return;
     }
     setErrors({});
+    try {
+      const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      await fetch(`${apiBase}/api/gold/valuations`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+    } catch {
+      // Fallback gracefully when backend is offline
+    }
     setSubmitted(true);
   };
 
