@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { FaPlus, FaSave, FaSearch, FaTrash, FaWhatsapp } from 'react-icons/fa';
+import { FaImage, FaPlus, FaSave, FaSearch, FaTrash, FaUpload, FaWhatsapp } from 'react-icons/fa';
 import { apiRequest } from '../api/client';
 
 const STATUS_OPTIONS = ['All', 'Pending', 'Confirmed', 'Completed', 'Cancelled'];
@@ -14,6 +14,7 @@ const SERVICE_OPTIONS = [
 
 export default function SalonAdminTab({ token, onToast }) {
   const [bookings, setBookings] = useState([]);
+  const [gallery, setGallery] = useState([]);
   const [settings, setSettings] = useState({
     brandName: 'Oddissey Salon',
     tagline: 'Style. Craft. Legacy.',
@@ -31,6 +32,12 @@ export default function SalonAdminTab({ token, onToast }) {
     time: '11:00 AM',
   });
   const [showAdd, setShowAdd] = useState(false);
+  const [showAddGallery, setShowAddGallery] = useState(false);
+  const [newGalleryItem, setNewGalleryItem] = useState({
+    title: '',
+    category: 'Signature Cuts',
+    image: '',
+  });
 
   const loadData = useCallback(async () => {
     try {
@@ -40,12 +47,14 @@ export default function SalonAdminTab({ token, onToast }) {
       if (filters.date) params.set('date', filters.date);
       if (filters.q.trim()) params.set('q', filters.q.trim());
 
-      const [bList, sData] = await Promise.all([
+      const [bList, sData, gList] = await Promise.all([
         apiRequest(`/api/salon/bookings?${params.toString()}`),
         apiRequest('/api/salon/settings'),
+        apiRequest('/api/salon/gallery'),
       ]);
       setBookings(bList);
       setSettings(sData);
+      setGallery(gList);
     } catch (err) {
       onToast(err.message, true);
     }
@@ -104,6 +113,44 @@ export default function SalonAdminTab({ token, onToast }) {
         token,
       });
       onToast('Salon brand settings saved');
+    } catch (err) {
+      onToast(err.message, true);
+    }
+  };
+
+  const handleGalleryFile = (file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setNewGalleryItem((prev) => ({ ...prev, image: String(reader.result || '') }));
+    reader.readAsDataURL(file);
+  };
+
+  const handleAddGallery = async (e) => {
+    e.preventDefault();
+    if (!newGalleryItem.image) {
+      onToast('Please enter an image URL or upload a file', true);
+      return;
+    }
+    try {
+      await apiRequest('/api/salon/gallery', {
+        method: 'POST',
+        body: newGalleryItem,
+        token,
+      });
+      setNewGalleryItem({ title: '', category: 'Signature Cuts', image: '' });
+      setShowAddGallery(false);
+      onToast('Gallery image added');
+      loadData();
+    } catch (err) {
+      onToast(err.message, true);
+    }
+  };
+
+  const deleteGalleryItem = async (id) => {
+    try {
+      await apiRequest(`/api/salon/gallery/${id}`, { method: 'DELETE', token });
+      onToast('Gallery image removed');
+      loadData();
     } catch (err) {
       onToast(err.message, true);
     }
@@ -359,6 +406,116 @@ export default function SalonAdminTab({ token, onToast }) {
           </div>
         </div>
       </form>
+
+      {/* Salon Gallery Manager */}
+      <div className="rounded-2xl bg-[#111111] border border-[#D4AF37]/20 p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
+          <div>
+            <h3 className="font-['Cormorant_Garamond',serif] text-2xl font-semibold text-white">
+              Salon Gallery Images
+            </h3>
+            <p className="text-xs text-[#A7A9AC]">
+              Manage grooming portfolio photos for Oddissey Salon.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowAddGallery((p) => !p)}
+            className="self-start inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#F5D477] text-[#050505] text-xs font-semibold cursor-pointer"
+          >
+            <FaPlus className="w-3 h-3" />
+            <span>{showAddGallery ? 'Cancel' : 'Add Gallery Image'}</span>
+          </button>
+        </div>
+
+        {showAddGallery && (
+          <form onSubmit={handleAddGallery} className="mt-5 p-4 rounded-xl bg-[#080808] border border-[#D4AF37]/25 space-y-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input
+                type="text"
+                required
+                placeholder="Photo Title (e.g. Executive Taper)"
+                value={newGalleryItem.title}
+                onChange={(e) => setNewGalleryItem({ ...newGalleryItem, title: e.target.value })}
+                className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
+              />
+              <select
+                value={newGalleryItem.category}
+                onChange={(e) => setNewGalleryItem({ ...newGalleryItem, category: e.target.value })}
+                className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
+              >
+                {SERVICE_OPTIONS.filter((s) => s !== 'All').map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-lg bg-white text-[#050505] font-semibold cursor-pointer"
+              >
+                Save Photo
+              </button>
+            </div>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+              <input
+                type="url"
+                placeholder="Image URL (https://...)"
+                value={newGalleryItem.image}
+                onChange={(e) => setNewGalleryItem({ ...newGalleryItem, image: e.target.value })}
+                className="flex-1 w-full px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
+              />
+              <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#171717] border border-white/15 text-white hover:border-[#D4AF37] cursor-pointer shrink-0">
+                <FaUpload className="w-3 h-3" />
+                <span>Upload Image</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => handleGalleryFile(e.target.files?.[0])}
+                />
+              </label>
+              {newGalleryItem.image && (
+                <img
+                  src={newGalleryItem.image}
+                  alt="Gallery preview"
+                  className="w-12 h-12 rounded-lg object-cover border border-[#D4AF37]/40 shrink-0"
+                />
+              )}
+            </div>
+          </form>
+        )}
+
+        <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {gallery.map((item) => (
+            <div key={item.id} className="rounded-xl overflow-hidden bg-[#080808] border border-white/10 group">
+              <div className="relative h-44 bg-[#171717] flex items-center justify-center overflow-hidden">
+                {item.image ? (
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                ) : (
+                  <FaImage className="w-6 h-6 text-[#A7A9AC]" />
+                )}
+                <button
+                  type="button"
+                  onClick={() => deleteGalleryItem(item.id)}
+                  className="absolute top-3 right-3 w-8 h-8 rounded-lg bg-black/75 border border-white/15 text-[#A7A9AC] hover:text-red-400 flex items-center justify-center cursor-pointer"
+                  aria-label={`Remove ${item.title}`}
+                >
+                  <FaTrash className="w-3 h-3" />
+                </button>
+              </div>
+              <div className="p-3.5 flex items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-semibold text-white">{item.title}</p>
+                  <p className="text-[11px] text-[#D4AF37]">{item.category}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

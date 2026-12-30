@@ -12,6 +12,26 @@ const INITIAL_DB = {
       address: '428 Atelier Avenue, Mayfair District',
       hours: 'Tue - Sun: 10:00 AM - 8:00 PM',
     },
+    gallery: [
+      {
+        id: 'gal-1',
+        title: 'Skin Fade & Taper',
+        category: 'Signature Haircuts',
+        image: 'https://images.pexels.com/photos/12074386/pexels-photo-12074386.jpeg?auto=compress&cs=tinysrgb&w=600',
+      },
+      {
+        id: 'gal-2',
+        title: 'Precision Beard Sculpt',
+        category: 'Beard Artistry',
+        image: 'https://images.pexels.com/photos/3998417/pexels-photo-3998417.jpeg?auto=compress&cs=tinysrgb&w=600',
+      },
+      {
+        id: 'gal-3',
+        title: 'Straight-Razor Shave',
+        category: 'Hot-Towel Ritual',
+        image: 'https://images.pexels.com/photos/1319461/pexels-photo-1319461.jpeg?auto=compress&cs=tinysrgb&w=600',
+      },
+    ],
     bookings: [
       {
         id: 'sal-101',
@@ -112,6 +132,7 @@ const INITIAL_DB = {
         brand: 'Oddissey Vision',
         spec: '120Hz Dolby Vision • Ultra-Slim Bezel • HDMI 2.1',
         priceValue: 74990,
+        image: 'https://images.unsplash.com/photo-1662323861979-0538474387e3?auto=format&fit=crop&w=400&q=80',
         inStock: true,
       },
       {
@@ -122,6 +143,7 @@ const INITIAL_DB = {
         brand: 'Oddissey Vision',
         spec: 'HDR10+ • 40W Dolby Atmos • Voice Remote',
         priceValue: 32490,
+        image: 'https://images.unsplash.com/photo-1662323861979-0538474387e3?auto=format&fit=crop&w=400&q=80',
         inStock: true,
       },
       {
@@ -132,6 +154,7 @@ const INITIAL_DB = {
         brand: 'Oddissey Rig',
         spec: 'Dual-Chamber • 4x ARGB PWM Fans • USB-C Front I/O',
         priceValue: 6490,
+        image: 'https://images.unsplash.com/photo-1544828331-d08fa666d9c2?auto=format&fit=crop&w=400&q=80',
         inStock: true,
       },
       {
@@ -142,6 +165,7 @@ const INITIAL_DB = {
         brand: 'Oddissey Acoustics',
         spec: '120W RMS • Bluetooth 5.3 • Optical & TRS Inputs',
         priceValue: 14990,
+        image: 'https://images.unsplash.com/photo-1634003311900-794c2288355e?auto=format&fit=crop&w=400&q=80',
         inStock: true,
       },
       {
@@ -152,6 +176,7 @@ const INITIAL_DB = {
         brand: 'Oddissey Display',
         spec: '99% sRGB • Height-Adjustable Stand • 1ms',
         priceValue: 18990,
+        image: 'https://images.unsplash.com/photo-1598550476439-6847785fcea6?auto=format&fit=crop&w=400&q=80',
         inStock: true,
       },
     ],
@@ -230,6 +255,23 @@ export async function apiRequest(path, { method = 'GET', body } = {}) {
       return { ok: true, token: ADMIN_TOKEN };
     }
     throw new Error('Invalid passcode (use oddissey2026)');
+  }
+
+  if (pathname === '/api/salon/gallery') {
+    if (method === 'POST') {
+      const item = { id: `gal-${Date.now().toString(36)}`, ...body };
+      db.salon.gallery = [item, ...(db.salon.gallery || [])];
+      writeDb(db);
+      return item;
+    }
+    return db.salon.gallery || [];
+  }
+
+  if (pathname.startsWith('/api/salon/gallery/') && method === 'DELETE') {
+    const id = pathname.split('/').pop();
+    db.salon.gallery = (db.salon.gallery || []).filter((g) => g.id !== id);
+    writeDb(db);
+    return { ok: true };
   }
 
   // SALON

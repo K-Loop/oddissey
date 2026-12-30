@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { FaPlus, FaSearch, FaTrash, FaWhatsapp } from 'react-icons/fa';
+import { FaImage, FaPlus, FaSearch, FaTrash, FaUpload, FaWhatsapp } from 'react-icons/fa';
 import { apiRequest } from '../api/client';
 
 const PRODUCT_CATS = ['All', 'Smart TVs', 'PC Cabinets', 'Speakers', 'Electronic Items'];
@@ -19,8 +19,16 @@ export default function TechAdminTab({ token, onToast }) {
     brand: 'Oddissey Vision',
     spec: '',
     priceValue: 29990,
+    image: '',
     badge: 'New',
   });
+
+  const handleImageFile = (file, onDone) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => onDone(String(reader.result || ''));
+    reader.readAsDataURL(file);
+  };
 
   const loadData = useCallback(async () => {
     try {
@@ -57,7 +65,7 @@ export default function TechAdminTab({ token, onToast }) {
         body: newProduct,
         token,
       });
-      setNewProduct({ name: '', sku: '', category: 'Smart TVs', brand: 'Oddissey Vision', spec: '', priceValue: 29990, badge: 'New' });
+      setNewProduct({ name: '', sku: '', category: 'Smart TVs', brand: 'Oddissey Vision', spec: '', priceValue: 29990, image: '', badge: 'New' });
       setShowAddProduct(false);
       onToast('Product added to Oddissey Tech Store');
       loadData();
@@ -88,6 +96,20 @@ export default function TechAdminTab({ token, onToast }) {
         token,
       });
       onToast('Product price updated');
+      loadData();
+    } catch (err) {
+      onToast(err.message, true);
+    }
+  };
+
+  const updateImage = async (id, image) => {
+    try {
+      await apiRequest(`/api/tech/products/${id}`, {
+        method: 'PATCH',
+        body: { image },
+        token,
+      });
+      onToast('Product image updated');
       loadData();
     } catch (err) {
       onToast(err.message, true);
@@ -152,48 +174,76 @@ export default function TechAdminTab({ token, onToast }) {
         </div>
 
         {showAddProduct && (
-          <form onSubmit={handleAddProduct} className="mt-5 p-4 rounded-xl bg-[#050505] border border-white/15 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
-            <input
-              type="text"
-              required
-              placeholder="Product Name"
-              value={newProduct.name}
-              onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })}
-              className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
-            />
-            <input
-              type="text"
-              placeholder="SKU (optional)"
-              value={newProduct.sku}
-              onChange={(e) => setNewProduct({ ...newProduct, sku: e.target.value })}
-              className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
-            />
-            <select
-              value={newProduct.category}
-              onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })}
-              className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
-            >
-              {PRODUCT_CATS.filter((c) => c !== 'All').map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-            <input
-              type="text"
-              required
-              placeholder="Specs"
-              value={newProduct.spec}
-              onChange={(e) => setNewProduct({ ...newProduct, spec: e.target.value })}
-              className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
-            />
-            <input
-              type="number"
-              required
-              placeholder="Price (₹)"
-              value={newProduct.priceValue}
-              onChange={(e) => setNewProduct({ ...newProduct, priceValue: Number(e.target.value) })}
-              className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
-            />
-            <button type="submit" className="px-4 py-2 rounded-lg bg-white text-[#050505] font-semibold cursor-pointer">
-              Save Item
-            </button>
+          <form onSubmit={handleAddProduct} className="mt-5 p-4 rounded-xl bg-[#050505] border border-white/15 space-y-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <input
+                type="text"
+                required
+                placeholder="Product Name"
+                value={newProduct.name}
+                onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })}
+                className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
+              />
+              <input
+                type="text"
+                placeholder="SKU (optional)"
+                value={newProduct.sku}
+                onChange={(e) => setNewProduct({ ...newProduct, sku: e.target.value })}
+                className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
+              />
+              <select
+                value={newProduct.category}
+                onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })}
+                className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
+              >
+                {PRODUCT_CATS.filter((c) => c !== 'All').map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+              <input
+                type="text"
+                required
+                placeholder="Specs"
+                value={newProduct.spec}
+                onChange={(e) => setNewProduct({ ...newProduct, spec: e.target.value })}
+                className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
+              />
+              <input
+                type="number"
+                required
+                placeholder="Price (₹)"
+                value={newProduct.priceValue}
+                onChange={(e) => setNewProduct({ ...newProduct, priceValue: Number(e.target.value) })}
+                className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
+              />
+              <button type="submit" className="px-4 py-2 rounded-lg bg-white text-[#050505] font-semibold cursor-pointer">
+                Save Item
+              </button>
+            </div>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 pt-1">
+              <input
+                type="url"
+                placeholder="Image URL (https://...)"
+                value={newProduct.image}
+                onChange={(e) => setNewProduct({ ...newProduct, image: e.target.value })}
+                className="flex-1 w-full px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
+              />
+              <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#171717] border border-white/15 text-white hover:border-white/40 cursor-pointer shrink-0">
+                <FaUpload className="w-3 h-3" />
+                <span>Upload Image</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => handleImageFile(e.target.files?.[0], (url) => setNewProduct((prev) => ({ ...prev, image: url })))}
+                />
+              </label>
+              {newProduct.image && (
+                <img
+                  src={newProduct.image}
+                  alt="Preview"
+                  className="w-10 h-10 rounded-lg object-cover border border-white/20 shrink-0"
+                />
+              )}
+            </div>
           </form>
         )}
 
@@ -241,8 +291,42 @@ export default function TechAdminTab({ token, onToast }) {
               {products.map((p) => (
                 <tr key={p.id} className="hover:bg-white/[0.02]">
                   <td className="py-3.5 pr-4">
-                    <p className="font-semibold text-white">{p.name}</p>
-                    <p className="text-[#A7A9AC]">{p.sku} &bull; {p.spec}</p>
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#050505] border border-white/15 shrink-0 flex items-center justify-center">
+                        {p.image ? (
+                          <img src={p.image} alt={p.name} className="w-full h-full object-cover" />
+                        ) : (
+                          <FaImage className="w-4 h-4 text-[#A7A9AC]" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-white">{p.name}</p>
+                        <p className="text-[#A7A9AC]">{p.sku} &bull; {p.spec}</p>
+                        <div className="mt-1.5 flex items-center gap-2">
+                          <input
+                            type="url"
+                            defaultValue={p.image || ''}
+                            placeholder="Paste image URL..."
+                            onBlur={(e) => {
+                              if (e.target.value.trim() !== (p.image || '')) {
+                                updateImage(p.id, e.target.value.trim());
+                              }
+                            }}
+                            className="w-44 px-2 py-1 rounded bg-[#050505] border border-white/10 text-[11px] text-[#A7A9AC] focus:text-white"
+                          />
+                          <label className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#171717] border border-white/15 text-[11px] text-white cursor-pointer hover:border-white/35">
+                            <FaUpload className="w-2.5 h-2.5" />
+                            <span>File</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => handleImageFile(e.target.files?.[0], (url) => updateImage(p.id, url))}
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    </div>
                   </td>
                   <td className="py-3.5 pr-4 text-[#E5E4E2]">{p.category}</td>
                   <td className="py-3.5 pr-4">
