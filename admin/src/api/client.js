@@ -169,7 +169,7 @@ const INITIAL_DB = {
         brand: 'AE',
         spec: '43-Inch • HDR10+ • 40W Dolby Atmos • Voice Remote',
         priceValue: 26490,
-        image: 'https://images.unsplash.com/photo-1662323861979-0538474387e3?auto=format&fit=crop&w=600&q=80',
+        image: 'https://images.unsplash.com/photo-1601944179066-29786cb9d32a?auto=format&fit=crop&w=600&q=80',
         inStock: true,
       },
       {
@@ -191,7 +191,7 @@ const INITIAL_DB = {
         brand: 'AE',
         spec: '55-Inch • 120Hz Dolby Vision • Ultra-Slim Bezel',
         priceValue: 64990,
-        image: 'https://images.unsplash.com/photo-1662323861979-0538474387e3?auto=format&fit=crop&w=600&q=80',
+        image: 'https://images.unsplash.com/photo-1601944179066-29786cb9d32a?auto=format&fit=crop&w=600&q=80',
         inStock: true,
       },
       {

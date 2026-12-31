@@ -88,7 +88,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 12,990',
     warranty: '2-Year AE Brand Warranty',
     badge: '32" Android',
-    image: 'https://images.unsplash.com/photo-1571415060716-baff5f717c37?auto=format&fit=crop&w=900&q=80',
+    image: 'https://images.unsplash.com/photo-1601944179066-29786cb9d32a?auto=format&fit=crop&w=900&q=80',
     icon: FaTv,
   },
   {
@@ -178,7 +178,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 59,990',
     warranty: '2-Year AE Brand Warranty',
     badge: '65" WebOS',
-    image: 'https://images.unsplash.com/photo-1662323861979-0538474387e3?auto=format&fit=crop&w=900&q=80',
+    image: 'https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=900&q=80',
     icon: FaTv,
   },
   {
@@ -208,7 +208,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 1,34,990',
     warranty: '3-Year AE Brand Warranty',
     badge: '85" WebOS',
-    image: 'https://images.unsplash.com/photo-1571415060716-baff5f717c37?auto=format&fit=crop&w=900&q=80',
+    image: tvOledImg,
     icon: FaTv,
   },
   {
@@ -223,7 +223,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 2,49,990',
     warranty: '3-Year AE Flagship Warranty',
     badge: '100" WebOS',
-    image: 'https://images.unsplash.com/photo-1662323861979-0538474387e3?auto=format&fit=crop&w=900&q=80',
+    image: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=900&q=80',
     icon: FaTv,
   },
 
