@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { FaPlus, FaSave, FaSearch, FaTrash, FaWhatsapp } from 'react-icons/fa';
+import { FaSave, FaSearch, FaTrash, FaWhatsapp } from 'react-icons/fa';
 import { apiRequest } from '../api/client';
+import BranchManagerCard from './BranchManagerCard';
 
 const CITIES = ['All', 'Mumbai', 'Delhi NCR', 'Bengaluru', 'Hyderabad', 'Chennai', 'Pune'];
 const SERVICES = ['All', 'Sell Old Gold', 'Release Pledged Gold', 'Gold Coins & Bars', 'Gold Exchange'];
@@ -269,73 +270,14 @@ export default function GoldAdminTab({ token, onToast }) {
       </div>
 
       {/* Branches Manager */}
-      <div className="rounded-2xl bg-[#111111] border border-[#D4AF37]/20 p-6">
-        <h3 className="font-['Cormorant_Garamond',serif] text-2xl font-semibold text-white mb-4">
-          Branch Locations ({branches.length})
-        </h3>
-        <form onSubmit={addBranch} className="grid grid-cols-1 sm:grid-cols-5 gap-3 mb-5">
-          <input
-            type="text"
-            required
-            placeholder="City"
-            value={newBranch.city}
-            onChange={(e) => setNewBranch({ ...newBranch, city: e.target.value })}
-            className="px-3 py-2 rounded-lg bg-[#080808] border border-white/12 text-xs text-white"
-          />
-          <input
-            type="text"
-            required
-            placeholder="Branch Name"
-            value={newBranch.name}
-            onChange={(e) => setNewBranch({ ...newBranch, name: e.target.value })}
-            className="px-3 py-2 rounded-lg bg-[#080808] border border-white/12 text-xs text-white"
-          />
-          <input
-            type="text"
-            required
-            placeholder="Address"
-            value={newBranch.address}
-            onChange={(e) => setNewBranch({ ...newBranch, address: e.target.value })}
-            className="px-3 py-2 rounded-lg bg-[#080808] border border-white/12 text-xs text-white"
-          />
-          <input
-            type="tel"
-            required
-            placeholder="Phone"
-            value={newBranch.phone}
-            onChange={(e) => setNewBranch({ ...newBranch, phone: e.target.value })}
-            className="px-3 py-2 rounded-lg bg-[#080808] border border-white/12 text-xs text-white"
-          />
-          <button
-            type="submit"
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-white text-[#050505] text-xs font-semibold cursor-pointer"
-          >
-            <FaPlus className="w-3 h-3" />
-            <span>Add Branch</span>
-          </button>
-        </form>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-          {branches.map((b) => (
-            <div key={b.id} className="rounded-xl bg-[#080808] border border-white/10 p-4 flex items-start justify-between gap-3">
-              <div>
-                <span className="text-[10px] uppercase tracking-wider text-[#E5C46B]">{b.city}</span>
-                <p className="font-semibold text-white mt-0.5">{b.name}</p>
-                <p className="text-[#A7A9AC] mt-1">{b.address}</p>
-                <p className="text-[#E5E4E2] mt-1">{b.phone}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => deleteBranch(b.id)}
-                className="text-[#A7A9AC] hover:text-red-400 cursor-pointer"
-                title="Remove branch"
-              >
-                <FaTrash className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
+      <BranchManagerCard
+        division="gold"
+        branches={branches}
+        onReload={loadData}
+        onToast={onToast}
+        accentClass="border-[#D4AF37]/20"
+        badgeClass="text-[#E5C46B]"
+      />
     </div>
   );
 }

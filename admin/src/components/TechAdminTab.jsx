@@ -1,22 +1,24 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { FaImage, FaPlus, FaSearch, FaTrash, FaUpload, FaWhatsapp } from 'react-icons/fa';
 import { apiRequest } from '../api/client';
+import BranchManagerCard from './BranchManagerCard';
 
-const PRODUCT_CATS = ['All', 'Smart TVs', 'PC Cabinets', 'Speakers', 'Electronic Items'];
+const PRODUCT_CATS = ['All', 'AE Smart TVs', 'PC Cabinets', 'Speakers', 'Woofers', 'Electronic Items'];
 const REPAIR_STATUSES = ['All', 'Received', 'Diagnosing', 'In Repair', 'Ready', 'Delivered'];
-const REPAIR_BRANDS = ['All', 'Apple MacBook', 'Dell XPS / Inspiron', 'HP Spectre / Pavilion', 'Lenovo ThinkPad / Legion', 'Asus ROG / ZenBook', 'MSI / Acer'];
+const REPAIR_BRANDS = ['All', 'Apple MacBook', 'Dell XPS / Inspiron', 'HP Spectre / Pavilion', 'Lenovo ThinkPad / Legion', 'Asus ROG / ZenBook', 'MSI / Acer', 'AE Smart TV', 'Samsung / LG / Sony TV', 'Other'];
 
 export default function TechAdminTab({ token, onToast }) {
   const [products, setProducts] = useState([]);
   const [repairs, setRepairs] = useState([]);
+  const [branches, setBranches] = useState([]);
   const [pFilters, setPFilters] = useState({ q: '', category: 'All', inStock: 'All' });
   const [rFilters, setRFilters] = useState({ q: '', brand: 'All', status: 'All' });
   const [showAddProduct, setShowAddProduct] = useState(false);
   const [newProduct, setNewProduct] = useState({
     name: '',
     sku: '',
-    category: 'Smart TVs',
-    brand: 'Oddissey Vision',
+    category: 'AE Smart TVs',
+    brand: 'AE',
     spec: '',
     priceValue: 29990,
     image: '',
@@ -42,12 +44,14 @@ export default function TechAdminTab({ token, onToast }) {
       if (rFilters.status !== 'All') rParams.set('status', rFilters.status);
       if (rFilters.q.trim()) rParams.set('q', rFilters.q.trim());
 
-      const [pList, rList] = await Promise.all([
+      const [pList, rList, brList] = await Promise.all([
         apiRequest(`/api/tech/products?${pParams.toString()}`),
         apiRequest(`/api/tech/repairs?${rParams.toString()}`),
+        apiRequest('/api/tech/branches'),
       ]);
       setProducts(pList);
       setRepairs(rList);
+      setBranches(brList);
     } catch (err) {
       onToast(err.message, true);
     }
@@ -370,13 +374,13 @@ export default function TechAdminTab({ token, onToast }) {
         </div>
       </div>
 
-      {/* Laptop Repair Tickets */}
+      {/* Laptop & TV Repair Tickets */}
       <div className="rounded-2xl bg-[#111111] border border-white/15 p-6">
         <h3 className="font-['Cormorant_Garamond',serif] text-2xl font-semibold text-white">
-          Laptop Repair Bench Tickets
+          Laptop &amp; TV Repair Bench Tickets
         </h3>
         <p className="text-xs text-[#A7A9AC] mb-5">
-          Filter by laptop brand, repair status, or customer details.
+          Filter by device brand, repair status, or customer details.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
@@ -463,6 +467,16 @@ export default function TechAdminTab({ token, onToast }) {
           </table>
         </div>
       </div>
+
+      {/* Tech Branches & Map Coordinates */}
+      <BranchManagerCard
+        division="tech"
+        branches={branches}
+        onReload={loadData}
+        onToast={onToast}
+        accentClass="border-white/15"
+        badgeClass="text-white"
+      />
     </div>
   );
 }

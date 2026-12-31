@@ -1,32 +1,106 @@
-import React, { useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FaWhatsapp } from 'react-icons/fa';
 import { HiArrowLeft, HiCheck, HiCheckCircle } from 'react-icons/hi';
-import { LAPTOP_BRANDS, REPAIR_SERVICES } from '../data/techData';
+import { LAPTOP_BRANDS, REPAIR_SERVICES, TV_BRANDS } from '../data/techData';
 import { buildWhatsAppUrl } from './Navbar';
 
 export default function ServicePage({ onBackHome, onSwitchToStore }) {
-  const [selectedBrand, setSelectedBrand] = useState(LAPTOP_BRANDS[0]);
-  const [selectedIssues, setSelectedIssues] = useState(['Screen & Display Replacement']);
+  const [deviceFilter, setDeviceFilter] = useState('All'); // 'All' | 'Laptop' | 'TV'
+  const [selectedIssues, setSelectedIssues] = useState([]);
+  const [selectedBrand, setSelectedBrand] = useState('');
+  const [customBrand, setCustomBrand] = useState('');
   const [formData, setFormData] = useState({ name: '', phone: '', model: '', notes: '' });
   const [submitted, setSubmitted] = useState(false);
+  const formRef = useRef(null);
 
-  const toggleIssue = (title) => {
-    setSelectedIssues((prev) =>
-      prev.includes(title) ? prev.filter((t) => t !== title) : [...prev, title]
+  const visibleServices = useMemo(() => {
+    if (deviceFilter === 'All') return REPAIR_SERVICES;
+    return REPAIR_SERVICES.filter((s) => s.deviceType === deviceFilter);
+  }, [deviceFilter]);
+
+  // Determine relevant brand list dynamically from selected repair cards
+  const activeDeviceTypes = useMemo(() => {
+    const types = new Set(
+      selectedIssues
+        .map((title) => REPAIR_SERVICES.find((s) => s.title === title)?.deviceType)
+        .filter(Boolean)
     );
+    return Array.from(types);
+  }, [selectedIssues]);
+
+  const brandOptions = useMemo(() => {
+    if (activeDeviceTypes.length === 1 && activeDeviceTypes[0] === 'TV') {
+      return TV_BRANDS;
+    }
+    if (activeDeviceTypes.length === 1 && activeDeviceTypes[0] === 'Laptop') {
+      return LAPTOP_BRANDS;
+    }
+    const merged = Array.from(
+      new Set([
+        ...LAPTOP_BRANDS.filter((b) => b !== 'Other'),
+        ...TV_BRANDS.filter((b) => b !== 'Other'),
+        'Other',
+      ])
+    );
+    return merged;
+  }, [activeDeviceTypes]);
+
+  const effectiveBrand =
+    selectedBrand === 'Other' ? customBrand.trim() || 'Other (Custom)' : selectedBrand || 'Not specified';
+
+  const handleCardClick = (srv) => {
+    setSubmitted(false);
+    setSelectedIssues((prev) => {
+      const exists = prev.includes(srv.title);
+      const next = exists ? prev.filter((t) => t !== srv.title) : [...prev, srv.title];
+      return next;
+    });
+
+    // Reset brand if it doesn't match newly chosen single deviceType
+    const targetBrands = srv.deviceType === 'TV' ? TV_BRANDS : LAPTOP_BRANDS;
+    if (selectedBrand && !targetBrands.includes(selectedBrand)) {
+      setSelectedBrand('');
+    }
+
+    if (window.innerWidth < 1024 && formRef.current) {
+      formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   const whatsappRepairUrl = buildWhatsAppUrl(
-    `Hello Oddissey Tech! Laptop Repair Request:\nBrand: ${selectedBrand}\nModel: ${
+    `Hello Oddissey Tech! Repair Request:\nDevice Type: ${
+      activeDeviceTypes.join(' & ') || 'Laptop / TV'
+    }\nBrand: ${effectiveBrand}\nModel / Size: ${
       formData.model || 'Not specified'
-    }\nIssues: ${selectedIssues.join(', ') || 'General Diagnostics'}\nNotes: ${
+    }\nServices: ${selectedIssues.join(', ') || 'General Diagnostics'}\nNotes: ${
       formData.notes || 'None'
     }\nName: ${formData.name || 'Customer'}`
   );
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    try {
+      const raw = localStorage.getItem('oddissey_admin_demo_db_v1');
+      if (raw) {
+        const db = JSON.parse(raw);
+        if (db?.tech?.repairs) {
+          db.tech.repairs.unshift({
+            id: `rep-${Date.now().toString(36)}`,
+            name: formData.name,
+            phone: formData.phone,
+            brand: effectiveBrand,
+            device: formData.model || activeDeviceTypes.join(' / ') || 'Device',
+            service: selectedIssues.join(', ') || 'General Diagnostics',
+            issue: formData.notes || 'Walk-in / Online Ticket',
+            status: 'Received',
+          });
+          localStorage.setItem('oddissey_admin_demo_db_v1', JSON.stringify(db));
+        }
+      }
+    } catch {
+      // Ignore storage restrictions
+    }
     setSubmitted(true);
   };
 
@@ -51,10 +125,10 @@ export default function ServicePage({ onBackHome, onSwitchToStore }) {
               <span>Back to Split Home</span>
             </button>
             <h1 className="font-['Cormorant_Garamond',serif] text-4xl sm:text-5xl lg:text-6xl font-semibold text-[#050505]">
-              Oddissey <span className="italic font-medium text-[#525252]">Laptop Service Lab</span>
+              Oddissey <span className="italic font-medium text-[#525252]">Laptop &amp; TV Service Lab</span>
             </h1>
             <p className="mt-2 text-sm text-[#4A4A4A] font-light">
-              Precision diagnostics, chip-level motherboard repair, and same-day component replacement.
+              Complete Laptop &amp; Smart TV diagnostics, board-level repairs, and panel replacements. Click any service card below to fill your repair form.
             </p>
           </div>
 
@@ -67,47 +141,41 @@ export default function ServicePage({ onBackHome, onSwitchToStore }) {
           </button>
         </div>
 
-        {/* Step 1: Select Laptop Brand */}
-        <div className="py-8 border-b border-black/10">
-          <p className="text-xs uppercase tracking-[0.22em] text-[#525252] font-semibold mb-4">
-            01. Select Your Laptop Brand
-          </p>
-          <div className="flex flex-wrap gap-2.5">
-            {LAPTOP_BRANDS.map((brand) => {
-              const active = brand === selectedBrand;
-              return (
-                <button
-                  key={brand}
-                  type="button"
-                  onClick={() => setSelectedBrand(brand)}
-                  className={`px-4 py-2.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                    active
-                      ? 'bg-[#050505] text-white'
-                      : 'bg-[#F4F4F5] border border-black/12 text-[#333333] hover:border-black'
-                  }`}
-                >
-                  {brand}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Step 2: Select Repair Services + Booking Form */}
+        {/* Service Cards + Dynamic Filling Form */}
         <div className="pt-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-7">
-            <p className="text-xs uppercase tracking-[0.22em] text-[#525252] font-semibold mb-4">
-              02. Choose Repair Services Needed
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <p className="text-xs uppercase tracking-[0.22em] text-[#525252] font-semibold">
+                01. Select Laptop or TV Repair Services
+              </p>
+
+              <div className="inline-flex rounded-full bg-[#F4F4F5] p-1 border border-black/10">
+                {['All', 'Laptop', 'TV'].map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setDeviceFilter(tab)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                      deviceFilter === tab
+                        ? 'bg-[#050505] text-white'
+                        : 'text-[#525252] hover:text-[#050505]'
+                    }`}
+                  >
+                    {tab === 'All' ? 'All Repairs' : `${tab} Repairs`}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {REPAIR_SERVICES.map((srv) => {
+              {visibleServices.map((srv) => {
                 const Icon = srv.icon;
                 const checked = selectedIssues.includes(srv.title);
                 return (
                   <button
                     key={srv.id}
                     type="button"
-                    onClick={() => toggleIssue(srv.title)}
+                    onClick={() => handleCardClick(srv)}
                     className={`group text-left rounded-2xl p-5 border transition-all duration-300 cursor-pointer flex flex-col justify-between ${
                       checked
                         ? 'bg-[#050505] text-white border-[#050505] shadow-lg'
@@ -122,6 +190,13 @@ export default function ServicePage({ onBackHome, onSwitchToStore }) {
                           loading="lazy"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
+                        <span
+                          className={`absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider font-semibold ${
+                            checked ? 'bg-white text-[#050505]' : 'bg-[#050505]/85 text-white'
+                          }`}
+                        >
+                          {srv.deviceType} Repair
+                        </span>
                         <span
                           className={`absolute top-2.5 right-2.5 w-6 h-6 rounded-full flex items-center justify-center border ${
                             checked
@@ -158,13 +233,13 @@ export default function ServicePage({ onBackHome, onSwitchToStore }) {
             </div>
           </div>
 
-          {/* Step 3: Repair Booking Card */}
-          <div className="lg:col-span-5 rounded-3xl bg-[#F6F6F6] border border-black/15 p-6 sm:p-8">
+          {/* Dynamic Filling Form */}
+          <div ref={formRef} className="lg:col-span-5 lg:sticky lg:top-24 rounded-3xl bg-[#F6F6F6] border border-black/15 p-6 sm:p-8">
             <p className="text-xs uppercase tracking-[0.22em] text-[#525252] font-semibold mb-2">
-              03. Confirm Repair Ticket
+              02. Dynamic Repair Form
             </p>
             <h2 className="font-['Cormorant_Garamond',serif] text-3xl font-semibold text-[#050505]">
-              Book Your Bench Slot
+              {selectedIssues.length > 0 ? 'Complete Device Details' : 'Select a Card or Fill Below'}
             </h2>
 
             {submitted ? (
@@ -175,7 +250,7 @@ export default function ServicePage({ onBackHome, onSwitchToStore }) {
                 </h3>
                 <p className="text-sm text-[#4A4A4A]">
                   Thank you, <span className="font-semibold text-[#050505]">{formData.name}</span>. Our engineer will reach out regarding your{' '}
-                  <span className="font-semibold text-[#050505]">{selectedBrand}</span>.
+                  <span className="font-semibold text-[#050505]">{effectiveBrand}</span>.
                 </p>
                 <div className="flex flex-wrap justify-center gap-3 pt-2">
                   <a
@@ -198,61 +273,125 @@ export default function ServicePage({ onBackHome, onSwitchToStore }) {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-                <div className="p-3 rounded-xl bg-white border border-black/10 text-xs">
-                  <span className="text-[#525252] block">Selected Brand &amp; Issues:</span>
-                  <span className="font-semibold text-[#050505]">
-                    {selectedBrand} &bull; {selectedIssues.length} service(s)
+                <div className="p-3.5 rounded-xl bg-white border border-black/10 text-xs space-y-1">
+                  <span className="text-[#525252] block uppercase tracking-wider text-[10px]">
+                    Selected Repair Services ({selectedIssues.length})
                   </span>
+                  {selectedIssues.length === 0 ? (
+                    <span className="text-[#737373]">Click any Laptop or TV repair card on the left to add it here.</span>
+                  ) : (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {selectedIssues.map((issue) => (
+                        <span
+                          key={issue}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#050505] text-white text-[11px]"
+                        >
+                          <span>{issue}</span>
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
+
+                {/* Brand Dropdown (shown & dynamically populated after clicking card or anytime) */}
+                <div>
+                  <label className="block text-xs font-medium text-[#333333] mb-1">
+                    Device Brand *
+                  </label>
+                  <select
+                    required
+                    value={selectedBrand}
+                    onChange={(e) => setSelectedBrand(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-black/15 text-sm text-[#050505] focus:outline-none focus:border-black"
+                  >
+                    <option value="">
+                      {activeDeviceTypes.includes('TV') && !activeDeviceTypes.includes('Laptop')
+                        ? 'Select TV Brand...'
+                        : activeDeviceTypes.includes('Laptop') && !activeDeviceTypes.includes('TV')
+                        ? 'Select Laptop Brand...'
+                        : 'Select Laptop / TV Brand...'}
+                    </option>
+                    {brandOptions.map((brand) => (
+                      <option key={brand} value={brand}>
+                        {brand}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Dynamic Custom Brand field if "Other" is selected */}
+                {selectedBrand === 'Other' && (
+                  <div>
+                    <label className="block text-xs font-medium text-[#333333] mb-1">
+                      Specify Brand / Device Details *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Enter your laptop or TV brand name"
+                      value={customBrand}
+                      onChange={(e) => setCustomBrand(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-black/15 text-sm text-[#050505] focus:outline-none focus:border-black"
+                    />
+                  </div>
+                )}
 
                 <div>
                   <label className="block text-xs font-medium text-[#333333] mb-1">
-                    Full Name
+                    {activeDeviceTypes.includes('TV') && !activeDeviceTypes.includes('Laptop')
+                      ? 'TV Model & Screen Size (e.g. AE 55" / 43" 4K)'
+                      : 'Model Number / Screen Size (Optional)'}
                   </label>
                   <input
                     type="text"
-                    required
-                    placeholder="Sneha Reddy"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-black/15 text-sm text-[#050505] focus:outline-none focus:border-black"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#333333] mb-1">
-                    Phone / WhatsApp
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="+91 98765 43210"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-black/15 text-sm text-[#050505] focus:outline-none focus:border-black"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#333333] mb-1">
-                    Exact Model (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. MacBook Pro 14 M3 / XPS 13"
+                    placeholder={
+                      activeDeviceTypes.includes('TV') && !activeDeviceTypes.includes('Laptop')
+                        ? 'e.g. AE 55" 4K Smart TV / Bravia X80'
+                        : 'e.g. MacBook Pro 14 / AE 43" TV'
+                    }
                     value={formData.model}
                     onChange={(e) => setFormData({ ...formData, model: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-black/15 text-sm text-[#050505] focus:outline-none focus:border-black"
                   />
                 </div>
 
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-[#333333] mb-1">
+                      Full Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Sneha Reddy"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-black/15 text-sm text-[#050505] focus:outline-none focus:border-black"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-[#333333] mb-1">
+                      Phone / WhatsApp *
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      placeholder="+91 98765 43210"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-black/15 text-sm text-[#050505] focus:outline-none focus:border-black"
+                    />
+                  </div>
+                </div>
+
                 <div>
                   <label className="block text-xs font-medium text-[#333333] mb-1">
-                    Additional Notes
+                    Issue Description / Notes
                   </label>
                   <textarea
                     rows="2"
-                    placeholder="Any symptoms, urgency, or pickup preference..."
+                    placeholder="Describe the problem (no display, backlight dim, battery drain, etc.)..."
                     value={formData.notes}
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-black/15 text-sm text-[#050505] focus:outline-none focus:border-black"

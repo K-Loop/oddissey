@@ -1,9 +1,46 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { FaPlus, FaShoppingBag, FaWhatsapp } from 'react-icons/fa';
+import { FaDesktop, FaExpandAlt, FaPlus, FaServer, FaShoppingBag, FaTv, FaVolumeUp, FaWhatsapp } from 'react-icons/fa';
 import { HiArrowLeft, HiMinus, HiSearch, HiTrash, HiX } from 'react-icons/hi';
-import { STORE_CATEGORIES, STORE_PRODUCTS } from '../data/techData';
+import { STORE_CATEGORIES, STORE_PRODUCTS, TECH_IMAGES } from '../data/techData';
 import { buildWhatsAppUrl } from './Navbar';
+
+function getCategoryIcon(category) {
+  if (category?.includes('TV')) return FaTv;
+  if (category?.includes('Cabinet')) return FaServer;
+  if (category?.includes('Speaker') || category?.includes('Woofer')) return FaVolumeUp;
+  return FaDesktop;
+}
+
+function loadStoreProducts() {
+  try {
+    const raw = localStorage.getItem('oddissey_admin_demo_db_v1');
+    if (!raw) return STORE_PRODUCTS;
+    const db = JSON.parse(raw);
+    const adminItems = db?.tech?.products;
+    if (!Array.isArray(adminItems) || adminItems.length === 0) return STORE_PRODUCTS;
+    const byId = new Map(STORE_PRODUCTS.map((p) => [p.id, p]));
+    const normalized = adminItems.map((p) => {
+      const base = byId.get(p.id) || {};
+      return {
+        ...base,
+        ...p,
+        price: p.price || `₹ ${Number(p.priceValue || 0).toLocaleString('en-IN')}`,
+        warranty: p.warranty || base.warranty || '1-Year Brand Warranty',
+        badge: p.badge || base.badge || p.category,
+        image: p.image || base.image || TECH_IMAGES.tvOledImg,
+        icon: base.icon || getCategoryIcon(p.category),
+      };
+    });
+    // Include any static catalog items not in admin demo seed
+    STORE_PRODUCTS.forEach((sp) => {
+      if (!normalized.some((n) => n.id === sp.id)) normalized.push(sp);
+    });
+    return normalized;
+  } catch {
+    return STORE_PRODUCTS;
+  }
+}
 
 export default function EcommercePage({
   bag,
@@ -14,11 +51,22 @@ export default function EcommercePage({
   onBackHome,
   onSwitchToService,
 }) {
-  const products = STORE_PRODUCTS;
+  const [products, setProducts] = useState(() => loadStoreProducts());
   const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('featured');
   const [bagOpen, setBagOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+
+  useEffect(() => {
+    const sync = () => setProducts(loadStoreProducts());
+    window.addEventListener('storage', sync);
+    window.addEventListener('focus', sync);
+    return () => {
+      window.removeEventListener('storage', sync);
+      window.removeEventListener('focus', sync);
+    };
+  }, []);
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -38,7 +86,7 @@ export default function EcommercePage({
       list = [...list].sort((a, b) => b.priceValue - a.priceValue);
     }
     return list;
-  }, [category, search, sortBy]);
+  }, [products, category, search, sortBy]);
 
   const bagCount = bag.reduce((sum, item) => sum + item.qty, 0);
   const bagTotal = bag.reduce((sum, item) => sum + item.priceValue * item.qty, 0);
@@ -79,7 +127,7 @@ export default function EcommercePage({
               Oddissey <span className="italic font-medium text-[#C0C0C0]">Electronics Store</span>
             </h1>
             <p className="mt-2 text-sm text-[#B8B8B8] font-light">
-              Smart TVs, PC Cabinets, Speakers &amp; Electronic Essentials &mdash; Instant WhatsApp Ordering.
+              AE Smart TVs (32&Prime;&ndash;75&Prime;), PC Cabinets, Speakers, Woofers &amp; Electronics &mdash; Hover or click any image for full details.
             </p>
           </div>
 
@@ -89,7 +137,7 @@ export default function EcommercePage({
               onClick={onSwitchToService}
               className="px-4 py-2.5 rounded-full border border-white/25 text-xs uppercase tracking-wider text-white hover:bg-white hover:text-[#050505] transition-colors cursor-pointer"
             >
-              Laptop Repair Lab
+              Laptop &amp; TV Repair Lab
             </button>
             <button
               type="button"
@@ -173,20 +221,42 @@ export default function EcommercePage({
                       <span className="text-[10px] font-mono text-[#A7A9AC]">{product.sku}</span>
                     </div>
 
-                    {/* Visual Hardware Showcase with Real Photo */}
-                    <div className="relative h-40 rounded-xl overflow-hidden bg-[#050505] border border-white/10 mb-5 group-hover:border-white/30 transition-colors">
+                    {/* Visual Hardware Showcase with Hover Details + Click-to-Enlarge Modal */}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProduct(product)}
+                      className="group/img relative w-full h-44 rounded-xl overflow-hidden bg-[#050505] border border-white/10 mb-5 hover:border-white/40 transition-colors cursor-pointer text-left block"
+                    >
                       <img
                         src={product.image}
                         alt={product.name}
                         loading="lazy"
-                        className="w-full h-full object-cover opacity-85 group-hover:scale-105 group-hover:opacity-100 transition-all duration-500"
+                        className="w-full h-full object-cover opacity-85 group-hover/img:scale-105 group-hover/img:opacity-35 transition-all duration-500"
                       />
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505]/80 via-transparent to-transparent" />
-                      <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[#E5E4E2]">
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505]/90 via-transparent to-transparent" />
+
+                      {/* Default bottom bar */}
+                      <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[#E5E4E2] group-hover/img:opacity-0 transition-opacity duration-300">
                         <span>{product.brand}</span>
                         <Icon className="w-3.5 h-3.5 text-white" />
                       </div>
-                    </div>
+
+                      {/* Hover Overlay with Item Details */}
+                      <div className="absolute inset-0 p-3.5 flex flex-col justify-between opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 bg-[#050505]/75 backdrop-blur-[2px]">
+                        <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[#E5E4E2]">
+                          <span>{product.brand} &bull; {product.category}</span>
+                          <FaExpandAlt className="w-3 h-3 text-white" />
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold text-white line-clamp-1">{product.name}</p>
+                          <p className="mt-1 text-[11px] text-[#C0C0C0] line-clamp-2 leading-snug">{product.spec}</p>
+                        </div>
+                        <div className="flex items-center justify-between pt-2 border-t border-white/15 text-[11px]">
+                          <span className="font-bold text-white">{product.price}</span>
+                          <span className="text-[#E5E4E2] underline underline-offset-2">Click to Enlarge</span>
+                        </div>
+                      </div>
+                    </button>
 
                     <h3 className="text-base font-semibold text-white leading-snug">
                       {product.name}
@@ -356,6 +426,113 @@ export default function EcommercePage({
                 </div>
               )}
             </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Big Product Image & Details Modal */}
+      <AnimatePresence>
+        {selectedProduct && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSelectedProduct(null)}
+            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 16 }}
+              transition={{ duration: 0.25 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-4xl rounded-3xl bg-[#0B0B0B] border border-white/20 overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-12"
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedProduct(null)}
+                aria-label="Close product modal"
+                className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/70 border border-white/20 flex items-center justify-center text-white hover:bg-white hover:text-[#050505] transition-colors cursor-pointer"
+              >
+                <HiX className="w-4 h-4" />
+              </button>
+
+              <div className="md:col-span-7 bg-[#050505] flex items-center justify-center p-4 sm:p-6 border-b md:border-b-0 md:border-r border-white/10">
+                <img
+                  src={selectedProduct.image}
+                  alt={selectedProduct.name}
+                  className="w-full max-h-[55vh] object-contain rounded-2xl"
+                />
+              </div>
+
+              <div className="md:col-span-5 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                <div>
+                  <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-[#A7A9AC]">
+                    <span className="px-2.5 py-1 rounded-full bg-[#171717] border border-white/15 text-white">
+                      {selectedProduct.badge}
+                    </span>
+                    <span>{selectedProduct.sku}</span>
+                  </div>
+
+                  <p className="mt-4 text-xs uppercase tracking-[0.2em] text-[#C0C0C0]">
+                    {selectedProduct.brand} &bull; {selectedProduct.category}
+                  </p>
+                  <h2 className="mt-1 font-['Cormorant_Garamond',serif] text-3xl font-semibold text-white leading-tight">
+                    {selectedProduct.name}
+                  </h2>
+
+                  <p className="mt-4 text-sm text-[#B8B8B8] leading-relaxed">
+                    {selectedProduct.spec}
+                  </p>
+
+                  <div className="mt-5 p-3.5 rounded-xl bg-[#111111] border border-white/10 space-y-1.5 text-xs">
+                    <div className="flex justify-between">
+                      <span className="text-[#A7A9AC]">Warranty</span>
+                      <span className="text-white font-medium">{selectedProduct.warranty}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[#A7A9AC]">Availability</span>
+                      <span className="text-white font-medium">
+                        {selectedProduct.inStock === false ? 'Made to Order' : 'In Stock'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-white/10 space-y-3">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-xs uppercase tracking-wider text-[#A7A9AC]">Price</span>
+                    <span className="text-2xl font-bold text-white">{selectedProduct.price}</span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onAddToBag(selectedProduct);
+                        setSelectedProduct(null);
+                        setBagOpen(true);
+                      }}
+                      className="inline-flex items-center justify-center gap-1.5 py-3 rounded-full border border-white/25 text-xs font-medium text-white hover:bg-white/10 transition-colors cursor-pointer"
+                    >
+                      <FaPlus className="w-2.5 h-2.5" />
+                      <span>Add to Bag</span>
+                    </button>
+                    <a
+                      href={buildWhatsAppUrl(
+                        `Hello Oddissey Tech! I would like to enquire about ${selectedProduct.name} (${selectedProduct.sku}) listed at ${selectedProduct.price}.`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 py-3 rounded-full bg-white text-[#050505] text-xs font-semibold hover:bg-[#E5E4E2] transition-colors"
+                    >
+                      <FaWhatsapp className="w-3.5 h-3.5" />
+                      <span>WhatsApp</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

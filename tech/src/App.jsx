@@ -11,6 +11,7 @@ import Projects from './components/Projects';
 import About from './components/About';
 import Testimonials from './components/Testimonials';
 import FAQ from './components/FAQ';
+import BranchLocator from './components/BranchLocator';
 import Footer from './components/Footer';
 import ActionModal from './components/ActionModal';
 import EcommercePage from './components/EcommercePage';
@@ -177,6 +178,7 @@ export default function App() {
             <About />
             <Testimonials />
             <FAQ />
+            <BranchLocator />
           </main>
         )}
       </AnimatePresence>

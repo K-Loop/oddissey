@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { FaImage, FaPlus, FaSave, FaSearch, FaTrash, FaUpload, FaWhatsapp } from 'react-icons/fa';
 import { apiRequest } from '../api/client';
+import BranchManagerCard from './BranchManagerCard';
 
 const STATUS_OPTIONS = ['All', 'Pending', 'Confirmed', 'Completed', 'Cancelled'];
 const SERVICE_OPTIONS = [
@@ -15,6 +16,7 @@ const SERVICE_OPTIONS = [
 export default function SalonAdminTab({ token, onToast }) {
   const [bookings, setBookings] = useState([]);
   const [gallery, setGallery] = useState([]);
+  const [branches, setBranches] = useState([]);
   const [settings, setSettings] = useState({
     brandName: 'Oddissey Salon',
     tagline: 'Style. Craft. Legacy.',
@@ -47,14 +49,16 @@ export default function SalonAdminTab({ token, onToast }) {
       if (filters.date) params.set('date', filters.date);
       if (filters.q.trim()) params.set('q', filters.q.trim());
 
-      const [bList, sData, gList] = await Promise.all([
+      const [bList, sData, gList, brList] = await Promise.all([
         apiRequest(`/api/salon/bookings?${params.toString()}`),
         apiRequest('/api/salon/settings'),
         apiRequest('/api/salon/gallery'),
+        apiRequest('/api/salon/branches'),
       ]);
       setBookings(bList);
       setSettings(sData);
       setGallery(gList);
+      setBranches(brList);
     } catch (err) {
       onToast(err.message, true);
     }
@@ -516,6 +520,16 @@ export default function SalonAdminTab({ token, onToast }) {
           ))}
         </div>
       </div>
+
+      {/* Salon Branches & Map Coordinates */}
+      <BranchManagerCard
+        division="salon"
+        branches={branches}
+        onReload={loadData}
+        onToast={onToast}
+        accentClass="border-[#D4AF37]/20"
+        badgeClass="text-[#E5C46B]"
+      />
     </div>
   );
 }

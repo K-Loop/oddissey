@@ -61,6 +61,26 @@ const INITIAL_DB = {
         status: 'Completed',
       },
     ],
+    branches: [
+      {
+        id: 'sal-br-1',
+        city: 'Mumbai',
+        name: 'Oddissey Salon — Bandra West',
+        address: '16th Road, Pali Hill, Bandra West, Mumbai 400050',
+        phone: '+91 98765 01001',
+        hours: 'Tue - Sun: 10:00 AM - 8:00 PM',
+        mapUrl: 'https://maps.google.com/?q=19.0607,72.8362',
+      },
+      {
+        id: 'sal-br-2',
+        city: 'Bengaluru',
+        name: 'Oddissey Salon — Indiranagar',
+        address: '100 Feet Road, HAL 2nd Stage, Indiranagar, Bengaluru 560038',
+        phone: '+91 98765 01002',
+        hours: 'Tue - Sun: 10:00 AM - 8:00 PM',
+        mapUrl: 'https://maps.google.com/?q=12.9784,77.6408',
+      },
+    ],
   },
   gold: {
     rates: {
@@ -105,6 +125,8 @@ const INITIAL_DB = {
         name: 'Oddissey Flagship — Bandra Kurla Complex',
         address: 'Suite 402, Crest Tower, G Block BKC, Mumbai 400051',
         phone: '+91 98765 43210',
+        hours: 'Mon - Sun: 10:00 AM - 8:00 PM',
+        mapUrl: 'https://maps.google.com/?q=19.0653,72.8682',
       },
       {
         id: 'delhi',
@@ -112,6 +134,8 @@ const INITIAL_DB = {
         name: 'Oddissey Private Lounge — Connaught Place',
         address: '14 Inner Circle, Block B, Connaught Place, New Delhi 110001',
         phone: '+91 98765 43211',
+        hours: 'Mon - Sun: 10:00 AM - 8:00 PM',
+        mapUrl: 'https://maps.google.com/?q=28.6315,77.2167',
       },
       {
         id: 'bengaluru',
@@ -119,31 +143,77 @@ const INITIAL_DB = {
         name: 'Oddissey Exchange — Indiranagar',
         address: '72, 100 Feet Road, HAL 2nd Stage, Indiranagar, Bengaluru 560038',
         phone: '+91 98765 43212',
+        hours: 'Mon - Sun: 10:00 AM - 8:00 PM',
+        mapUrl: 'https://maps.google.com/?q=12.9784,77.6408',
       },
     ],
   },
   tech: {
     products: [
       {
-        id: 'oled-55',
-        sku: 'OD-TV-5501',
-        category: 'Smart TVs',
-        name: '55" 4K OLED Cinema Smart TV',
-        brand: 'Oddissey Vision',
-        spec: '120Hz Dolby Vision • Ultra-Slim Bezel • HDMI 2.1',
-        priceValue: 74990,
-        image: 'https://images.unsplash.com/photo-1662323861979-0538474387e3?auto=format&fit=crop&w=400&q=80',
+        id: 'ae-tv-32',
+        sku: 'AE-TV-32',
+        category: 'AE Smart TVs',
+        name: 'AE 32" HD Ready Smart LED TV',
+        brand: 'AE',
+        spec: '32-Inch • Bezel-Less HD • Dual 20W Speakers • HDMI/USB',
+        priceValue: 13990,
+        image: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=600&q=80',
         inStock: true,
       },
       {
-        id: 'qled-43',
-        sku: 'OD-TV-4302',
-        category: 'Smart TVs',
-        name: '43" 4K QLED Pro Google TV',
-        brand: 'Oddissey Vision',
-        spec: 'HDR10+ • 40W Dolby Atmos • Voice Remote',
-        priceValue: 32490,
-        image: 'https://images.unsplash.com/photo-1662323861979-0538474387e3?auto=format&fit=crop&w=400&q=80',
+        id: 'ae-tv-43',
+        sku: 'AE-TV-43',
+        category: 'AE Smart TVs',
+        name: 'AE 43" 4K UHD Google Smart TV',
+        brand: 'AE',
+        spec: '43-Inch • HDR10+ • 40W Dolby Atmos • Voice Remote',
+        priceValue: 26490,
+        image: 'https://images.unsplash.com/photo-1662323861979-0538474387e3?auto=format&fit=crop&w=600&q=80',
+        inStock: true,
+      },
+      {
+        id: 'ae-tv-50',
+        sku: 'AE-TV-50',
+        category: 'AE Smart TVs',
+        name: 'AE 50" 4K QLED Pro Smart TV',
+        brand: 'AE',
+        spec: '50-Inch • Quantum Dot Color • MEMC • HDMI 2.1',
+        priceValue: 38990,
+        image: 'https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=600&q=80',
+        inStock: true,
+      },
+      {
+        id: 'ae-tv-55',
+        sku: 'AE-TV-55',
+        category: 'AE Smart TVs',
+        name: 'AE 55" 4K OLED Cinema Smart TV',
+        brand: 'AE',
+        spec: '55-Inch • 120Hz Dolby Vision • Ultra-Slim Bezel',
+        priceValue: 64990,
+        image: 'https://images.unsplash.com/photo-1662323861979-0538474387e3?auto=format&fit=crop&w=600&q=80',
+        inStock: true,
+      },
+      {
+        id: 'ae-tv-65',
+        sku: 'AE-TV-65',
+        category: 'AE Smart TVs',
+        name: 'AE 65" 4K Mini-LED Theater TV',
+        brand: 'AE',
+        spec: '65-Inch • 144Hz VRR • Local Dimming • eARC',
+        priceValue: 88990,
+        image: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=600&q=80',
+        inStock: true,
+      },
+      {
+        id: 'ae-tv-75',
+        sku: 'AE-TV-75',
+        category: 'AE Smart TVs',
+        name: 'AE 75" 4K Cinema Wall Smart TV',
+        brand: 'AE',
+        spec: '75-Inch • Frameless Cinema Display • 60W Soundbar Array',
+        priceValue: 124990,
+        image: 'https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=600&q=80',
         inStock: true,
       },
       {
@@ -165,7 +235,18 @@ const INITIAL_DB = {
         brand: 'Oddissey Acoustics',
         spec: '120W RMS • Bluetooth 5.3 • Optical & TRS Inputs',
         priceValue: 14990,
-        image: 'https://images.unsplash.com/photo-1634003311900-794c2288355e?auto=format&fit=crop&w=400&q=80',
+        image: 'https://images.unsplash.com/photo-1634003311900-794c2288355e?auto=format&fit=crop&w=600&q=80',
+        inStock: true,
+      },
+      {
+        id: 'woo-12',
+        sku: 'OD-WF-12',
+        category: 'Woofers',
+        name: '12" Active Sub-Bass Woofer 400W',
+        brand: 'Oddissey Acoustics',
+        spec: '400W Peak • Long-Throw Driver • Phase & Crossover Control',
+        priceValue: 16490,
+        image: 'https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=600&q=80',
         inStock: true,
       },
       {
@@ -202,6 +283,26 @@ const INITIAL_DB = {
         status: 'Received',
       },
     ],
+    branches: [
+      {
+        id: 'tech-br-1',
+        city: 'Bengaluru',
+        name: 'Oddissey Tech Lab & Store — Koramangala',
+        address: '80 Feet Road, 4th Block Koramangala, Bengaluru 560034',
+        phone: '+91 98765 02001',
+        hours: 'Mon - Sun: 10:00 AM - 8:30 PM',
+        mapUrl: 'https://maps.google.com/?q=12.9352,77.6245',
+      },
+      {
+        id: 'tech-br-2',
+        city: 'Hyderabad',
+        name: 'Oddissey Tech Hub — Madhapur',
+        address: 'Hitech City Main Road, Madhapur, Hyderabad 500081',
+        phone: '+91 98765 02002',
+        hours: 'Mon - Sun: 10:00 AM - 8:30 PM',
+        mapUrl: 'https://maps.google.com/?q=17.4483,78.3915',
+      },
+    ],
   },
 };
 
@@ -212,7 +313,10 @@ function readDb() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DB));
       return structuredClone(INITIAL_DB);
     }
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (!parsed.salon.branches) parsed.salon.branches = structuredClone(INITIAL_DB.salon.branches);
+    if (!parsed.tech.branches) parsed.tech.branches = structuredClone(INITIAL_DB.tech.branches);
+    return parsed;
   } catch {
     return structuredClone(INITIAL_DB);
   }
@@ -322,6 +426,23 @@ export async function apiRequest(path, { method = 'GET', body } = {}) {
       writeDb(db);
       return { ok: true };
     }
+  }
+
+  if (pathname === '/api/salon/branches') {
+    if (method === 'POST') {
+      const branch = { id: `sal-br-${Date.now().toString(36)}`, ...body };
+      db.salon.branches = [...(db.salon.branches || []), branch];
+      writeDb(db);
+      return branch;
+    }
+    return db.salon.branches || [];
+  }
+
+  if (pathname.startsWith('/api/salon/branches/') && method === 'DELETE') {
+    const id = pathname.split('/').pop();
+    db.salon.branches = (db.salon.branches || []).filter((b) => b.id !== id);
+    writeDb(db);
+    return { ok: true };
   }
 
   // GOLD
@@ -438,6 +559,23 @@ export async function apiRequest(path, { method = 'GET', body } = {}) {
       writeDb(db);
       return { ok: true };
     }
+  }
+
+  if (pathname === '/api/tech/branches') {
+    if (method === 'POST') {
+      const branch = { id: `tech-br-${Date.now().toString(36)}`, ...body };
+      db.tech.branches = [...(db.tech.branches || []), branch];
+      writeDb(db);
+      return branch;
+    }
+    return db.tech.branches || [];
+  }
+
+  if (pathname.startsWith('/api/tech/branches/') && method === 'DELETE') {
+    const id = pathname.split('/').pop();
+    db.tech.branches = (db.tech.branches || []).filter((b) => b.id !== id);
+    writeDb(db);
+    return { ok: true };
   }
 
   return {};
