@@ -265,16 +265,8 @@ export default function CinematicIntro({ theme = 'intro', onComplete, onSkip }) 
                 cy="50"
                 r="47"
                 stroke="#C9A44C"
-                strokeOpacity="0.45"
-                strokeWidth="1"
-              />
-              <path
-                ref={strokeSpiralRef}
-                d="M50 26C36.7 26 26 36.7 26 50C26 63.3 36.7 74 50 74C61.2 74 70 65.2 70 54C70 44.5 62.5 37 53 37C45.3 37 39 43.3 39 51C39 57.1 43.9 62 50 62C54.4 62 58 58.4 58 54"
-                stroke="#E4CC8A"
-                strokeOpacity="0.65"
-                strokeWidth="1.6"
-                strokeLinecap="round"
+                strokeOpacity="0.55"
+                strokeWidth="1.2"
               />
             </svg>
 
