@@ -50,6 +50,7 @@ export default function EcommercePage({
   onClearBag,
   onBackHome,
   onSwitchToService,
+  onSelectProduct,
 }) {
   const [products, setProducts] = useState(() => loadStoreProducts());
   const [category, setCategory] = useState('All');
@@ -221,10 +222,10 @@ export default function EcommercePage({
                       <span className="text-[10px] font-mono text-[#A7A9AC]">{product.sku}</span>
                     </div>
 
-                    {/* Visual Hardware Showcase with Hover Details + Click-to-Enlarge Modal */}
+                    {/* Visual Hardware Showcase with Hover Details + Click to Open Product Page */}
                     <button
                       type="button"
-                      onClick={() => setSelectedProduct(product)}
+                      onClick={() => (onSelectProduct ? onSelectProduct(product) : setSelectedProduct(product))}
                       className="group/img relative w-full h-44 rounded-xl overflow-hidden bg-[#050505] border border-white/10 mb-5 hover:border-white/40 transition-colors cursor-pointer text-left block"
                     >
                       <img
@@ -253,14 +254,20 @@ export default function EcommercePage({
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-white/15 text-[11px]">
                           <span className="font-bold text-white">{product.price}</span>
-                          <span className="text-[#E5E4E2] underline underline-offset-2">Click to Enlarge</span>
+                          <span className="text-[#E5E4E2] underline underline-offset-2">Open Product Page</span>
                         </div>
                       </div>
                     </button>
 
-                    <h3 className="text-base font-semibold text-white leading-snug">
-                      {product.name}
-                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => (onSelectProduct ? onSelectProduct(product) : setSelectedProduct(product))}
+                      className="text-left cursor-pointer"
+                    >
+                      <h3 className="text-base font-semibold text-white leading-snug hover:text-[#E5E4E2]">
+                        {product.name}
+                      </h3>
+                    </button>
                     <p className="mt-1.5 text-xs text-[#A7A9AC] leading-relaxed font-light">
                       {product.spec}
                     </p>

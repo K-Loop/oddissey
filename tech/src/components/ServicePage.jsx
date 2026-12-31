@@ -1,13 +1,19 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FaWhatsapp } from 'react-icons/fa';
 import { HiArrowLeft, HiCheck, HiCheckCircle } from 'react-icons/hi';
 import { LAPTOP_BRANDS, REPAIR_SERVICES, TV_BRANDS } from '../data/techData';
 import { buildWhatsAppUrl } from './Navbar';
 
-export default function ServicePage({ onBackHome, onSwitchToStore }) {
+export default function ServicePage({ initialIssue = '', onBackHome, onSwitchToStore }) {
   const [deviceFilter, setDeviceFilter] = useState('All'); // 'All' | 'Laptop' | 'TV'
-  const [selectedIssues, setSelectedIssues] = useState([]);
+  const [selectedIssues, setSelectedIssues] = useState(() => (initialIssue ? [initialIssue] : []));
+
+  useEffect(() => {
+    if (initialIssue) {
+      setSelectedIssues((prev) => (prev.includes(initialIssue) ? prev : [initialIssue]));
+    }
+  }, [initialIssue]);
   const [selectedBrand, setSelectedBrand] = useState('');
   const [customBrand, setCustomBrand] = useState('');
   const [formData, setFormData] = useState({ name: '', phone: '', model: '', notes: '' });

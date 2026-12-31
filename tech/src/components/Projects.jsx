@@ -1,14 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import {
-  FaBatteryFull,
-  FaFan,
-  FaHdd,
-  FaLaptop,
-  FaMicrochip,
-  FaTint,
-  FaWhatsapp,
-} from 'react-icons/fa';
+import { FaWhatsapp } from 'react-icons/fa';
 import { HiArrowRight } from 'react-icons/hi';
 import { REPAIR_SERVICES } from '../data/techData';
 import { buildWhatsAppUrl } from './Navbar';
@@ -23,18 +15,18 @@ export default function Projects({ onBookRepair }) {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div>
             <span className="text-xs uppercase tracking-[0.26em] text-[#525252] font-semibold">
-              Laptop Fixing Services
+              Laptop &amp; TV Fixing Services
             </span>
             <h2 className="font-['Cormorant_Garamond',serif] text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#050505] mt-2">
-              Certified Laptop Repair Lab
+              Certified Laptop &amp; TV Repair Lab
             </h2>
             <p className="mt-2 text-sm text-[#4A4A4A] font-light max-w-xl">
-              Transparent diagnostics, genuine replacement parts, and a 90-day service warranty across MacBook, Dell, HP, Lenovo, Asus &amp; MSI.
+              Transparent diagnostics, genuine replacement parts, and a 90-day service warranty for all Laptops &amp; Smart TVs. Click any card to choose your brand and book.
             </p>
           </div>
 
           <a
-            href={buildWhatsAppUrl('Hello Oddissey Tech! I need a laptop repair estimate.')}
+            href={buildWhatsAppUrl('Hello Oddissey Tech! I need a laptop or TV repair estimate.')}
             target="_blank"
             rel="noopener noreferrer"
             className="self-start lg:self-auto inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#050505] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#222222] transition-colors"
@@ -63,8 +55,11 @@ export default function Projects({ onBookRepair }) {
                       src={item.image}
                       alt={item.title}
                       loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                     />
+                    <span className="absolute top-2.5 left-2.5 text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-[#050505] text-white font-semibold">
+                      {item.deviceType} Repair
+                    </span>
                     <span className="absolute top-2.5 right-2.5 text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-white/90 border border-black/12 text-[#050505] font-medium">
                       {item.turnaround}
                     </span>

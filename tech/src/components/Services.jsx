@@ -1,101 +1,16 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  FaDesktop,
-  FaHeadphones,
-  FaPlug,
-  FaServer,
-  FaTv,
-  FaVolumeUp,
-  FaWhatsapp,
-} from 'react-icons/fa';
-import { TECH_IMAGES } from '../data/techData';
+import { FaHeadphones, FaWhatsapp } from 'react-icons/fa';
+import { STORE_CATEGORIES, STORE_PRODUCTS } from '../data/techData';
 import { buildWhatsAppUrl } from './Navbar';
 
-const CATEGORIES = ['All', 'Smart TVs', 'PC Cabinets', 'Speakers', 'Electronic Items'];
-
-const PRODUCTS = [
-  {
-    id: 'oled-55',
-    category: 'Smart TVs',
-    name: '55" 4K OLED Cinema Smart TV',
-    spec: '120Hz Dolby Vision • Ultra-Slim Bezel • HDMI 2.1',
-    price: '₹ 74,990',
-    image: TECH_IMAGES.tvOledImg,
-    icon: FaTv,
-  },
-  {
-    id: 'qled-43',
-    category: 'Smart TVs',
-    name: '43" 4K QLED Pro Google TV',
-    spec: 'HDR10+ • 40W Dolby Atmos • Voice Remote',
-    price: '₹ 32,490',
-    image: TECH_IMAGES.tvOledImg,
-    icon: FaTv,
-  },
-  {
-    id: 'cab-obsidian',
-    category: 'PC Cabinets',
-    name: 'Obsidian ATX Tempered Glass Cabinet',
-    spec: 'Dual-Chamber • 4x ARGB PWM Fans • USB-C Front I/O',
-    price: '₹ 6,490',
-    image: TECH_IMAGES.pcCaseImg,
-    icon: FaServer,
-  },
-  {
-    id: 'cab-mesh',
-    category: 'PC Cabinets',
-    name: 'Monolith High-Airflow Mesh Tower',
-    spec: '360mm AIO Support • Magnetic Dust Filters • Steel Frame',
-    price: '₹ 4,850',
-    image: TECH_IMAGES.pcCaseImg,
-    icon: FaServer,
-  },
-  {
-    id: 'spk-studio',
-    category: 'Speakers',
-    name: 'Studio Reference 2.0 Monitor Speakers',
-    spec: '120W RMS • Bluetooth 5.3 • Optical & TRS Inputs',
-    price: '₹ 14,990',
-    image: TECH_IMAGES.speakerImg,
-    icon: FaVolumeUp,
-  },
-  {
-    id: 'spk-soundbar',
-    category: 'Speakers',
-    name: '5.1 Wireless Dolby Soundbar & Sub',
-    spec: '420W Output • Wireless Subwoofer • eARC',
-    price: '₹ 19,490',
-    image: TECH_IMAGES.speakerImg,
-    icon: FaVolumeUp,
-  },
-  {
-    id: 'elec-monitor',
-    category: 'Electronic Items',
-    name: '27" QHD 165Hz IPS Creator Monitor',
-    spec: '99% sRGB • Height-Adjustable Stand • 1ms',
-    price: '₹ 18,990',
-    image: TECH_IMAGES.pcSetupImg,
-    icon: FaDesktop,
-  },
-  {
-    id: 'elec-ups-hub',
-    category: 'Electronic Items',
-    name: '100W GaN Dock & Surge Power Strip',
-    spec: '4K60 HDMI • Gigabit Ethernet • Surge Protected',
-    price: '₹ 3,490',
-    image: TECH_IMAGES.pcSetupImg,
-    icon: FaPlug,
-  },
-];
-
-export default function Services() {
+export default function Services({ onSelectProduct }) {
   const [activeCat, setActiveCat] = useState('All');
 
   const filtered =
     activeCat === 'All'
-      ? PRODUCTS
-      : PRODUCTS.filter((item) => item.category === activeCat);
+      ? STORE_PRODUCTS
+      : STORE_PRODUCTS.filter((item) => item.category === activeCat);
 
   return (
     <section
@@ -112,16 +27,16 @@ export default function Services() {
               </span>
             </div>
             <h2 className="font-['Cormorant_Garamond',serif] text-3xl sm:text-4xl lg:text-5xl font-semibold text-white">
-              TVs, Cabinets, Speakers &amp; Gear
+              AE TVs, Cabinets, Speakers &amp; Woofers
             </h2>
             <p className="mt-2 text-sm text-[#B8B8B8] font-light">
-              Direct WhatsApp enquiry for live stock, bundle pricing, and same-day dispatch.
+              Hover on any photo for specs or click to open its dedicated product page.
             </p>
           </div>
 
           {/* Category Filter */}
           <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-full bg-[#111111] border border-white/12">
-            {CATEGORIES.map((cat) => {
+            {STORE_CATEGORIES.map((cat) => {
               const active = cat === activeCat;
               return (
                 <button
@@ -142,9 +57,7 @@ export default function Services() {
         {/* Product Grid */}
         <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           <AnimatePresence mode="popLayout">
-            {filtered.map((item, idx) => {
-              const Icon = item.icon;
-              return (
+            {filtered.map((item, idx) => (
                 <motion.div
                   layout
                   key={item.id}
@@ -156,21 +69,37 @@ export default function Services() {
                   className="group rounded-2xl bg-[#111111] border border-white/12 hover:border-white/45 p-6 flex flex-col justify-between transition-colors duration-300"
                 >
                   <div>
-                    <div className="relative h-32 rounded-xl overflow-hidden bg-[#050505] border border-white/10 mb-4">
+                    <button
+                      type="button"
+                      onClick={() => onSelectProduct?.(item)}
+                      className="group/img relative w-full h-36 rounded-xl overflow-hidden bg-[#050505] border border-white/10 mb-4 block text-left cursor-pointer"
+                    >
                       <img
                         src={item.image}
                         alt={item.name}
                         loading="lazy"
-                        className="w-full h-full object-cover opacity-85 group-hover:scale-105 group-hover:opacity-100 transition-all duration-500"
+                        className="w-full h-full object-cover object-center opacity-85 group-hover/img:scale-105 group-hover/img:opacity-30 transition-all duration-500"
                       />
                       <span className="absolute top-2.5 right-2.5 text-[10px] uppercase tracking-[0.18em] text-white px-2.5 py-0.5 rounded-full bg-[#050505]/80 border border-white/15">
-                        {item.category}
+                        {item.badge || item.category}
                       </span>
-                    </div>
+                      <div className="absolute inset-0 p-3 flex flex-col justify-end opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 bg-[#050505]/70">
+                        <p className="text-[11px] text-[#E5E4E2] line-clamp-2">{item.spec}</p>
+                        <span className="mt-1 text-[10px] uppercase tracking-wider text-white underline underline-offset-2">
+                          Open Product Page &rarr;
+                        </span>
+                      </div>
+                    </button>
 
-                    <h3 className="text-base font-semibold text-white group-hover:text-[#E5E4E2] leading-snug">
-                      {item.name}
-                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => onSelectProduct?.(item)}
+                      className="text-left cursor-pointer"
+                    >
+                      <h3 className="text-base font-semibold text-white group-hover:text-[#E5E4E2] leading-snug">
+                        {item.name}
+                      </h3>
+                    </button>
                     <p className="mt-2 text-xs text-[#A7A9AC] leading-relaxed font-light">
                       {item.spec}
                     </p>
@@ -197,8 +126,7 @@ export default function Services() {
                     </a>
                   </div>
                 </motion.div>
-              );
-            })}
+            ))}
           </AnimatePresence>
         </motion.div>
       </div>

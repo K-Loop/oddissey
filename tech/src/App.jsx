@@ -15,12 +15,15 @@ import BranchLocator from './components/BranchLocator';
 import Footer from './components/Footer';
 import ActionModal from './components/ActionModal';
 import EcommercePage from './components/EcommercePage';
+import ProductDetailPage from './components/ProductDetailPage';
 import ServicePage from './components/ServicePage';
 
 export default function App() {
-  const [activePage, setActivePage] = useState('home'); // 'home' | 'store' | 'service'
+  const [activePage, setActivePage] = useState('home'); // 'home' | 'store' | 'service' | 'product'
+  const [selectedProduct, setSelectedProduct] = useState(null);
   const [repairOpen, setRepairOpen] = useState(false);
   const [repairService, setRepairService] = useState('');
+  const [initialRepairIssue, setInitialRepairIssue] = useState('');
   const [showIntro, setShowIntro] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('skip') !== '1';
@@ -59,8 +62,13 @@ export default function App() {
   }, []);
 
   const openRepairModal = (label = 'Laptop Diagnostics & Repair') => {
-    setRepairService(label);
-    setRepairOpen(true);
+    setInitialRepairIssue(label);
+    navigatePage('service');
+  };
+
+  const openProductPage = (product) => {
+    setSelectedProduct(product);
+    navigatePage('product');
   };
 
   const navigatePage = (nextPage, scrollTargetId = null) => {
@@ -73,7 +81,8 @@ export default function App() {
     const labels = {
       home: 'Oddissey Home',
       store: 'Electronics Store',
-      service: 'Laptop Service Lab',
+      service: 'Laptop & TV Service Lab',
+      product: selectedProduct?.name || 'Product Details',
     };
     setRouteTarget(labels[nextPage]);
     setTimeout(() => {
@@ -150,7 +159,16 @@ export default function App() {
       />
 
       <AnimatePresence mode="wait">
-        {activePage === 'store' ? (
+        {activePage === 'product' && selectedProduct ? (
+          <ProductDetailPage
+            key={`product-${selectedProduct.id}`}
+            product={selectedProduct}
+            onBackToStore={() => navigatePage('store')}
+            onAddToBag={addToBag}
+            onSelectProduct={openProductPage}
+            onSwitchToService={() => navigatePage('service')}
+          />
+        ) : activePage === 'store' ? (
           <EcommercePage
             key="store-page"
             bag={bag}
@@ -160,10 +178,12 @@ export default function App() {
             onClearBag={() => setBag([])}
             onBackHome={() => navigatePage('home')}
             onSwitchToService={() => navigatePage('service')}
+            onSelectProduct={openProductPage}
           />
         ) : activePage === 'service' ? (
           <ServicePage
             key="service-page"
+            initialIssue={initialRepairIssue}
             onBackHome={() => navigatePage('home')}
             onSwitchToStore={() => navigatePage('store')}
           />
@@ -173,7 +193,7 @@ export default function App() {
               onOpenStore={() => navigatePage('store')}
               onOpenService={() => navigatePage('service')}
             />
-            <Services />
+            <Services onSelectProduct={openProductPage} />
             <Projects onBookRepair={openRepairModal} />
             <About />
             <Testimonials />

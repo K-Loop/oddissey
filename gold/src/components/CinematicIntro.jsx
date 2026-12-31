@@ -275,7 +275,7 @@ export default function CinematicIntro({ theme = 'intro', onComplete, onSkip }) 
               ref={logoImgRef}
               src={oddisseyLogo}
               alt="ODDISSEY Official Icon"
-              className="relative w-full h-full object-contain scale-[2.5] mix-blend-lighten opacity-0"
+              className="relative w-full h-full object-contain scale-[3.6] mix-blend-lighten opacity-0"
             />
 
             {/* Subtle Light Sweep Across Icon */}
