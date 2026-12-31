@@ -55,7 +55,7 @@ export default function Services({ onSelectProduct }) {
         </div>
 
         {/* Product Grid */}
-        <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <motion.div layout className="flex flex-wrap justify-center gap-5">
           <AnimatePresence mode="popLayout">
             {filtered.map((item, idx) => (
                 <motion.div
@@ -66,7 +66,7 @@ export default function Services({ onSelectProduct }) {
                   exit={{ opacity: 0, scale: 0.94 }}
                   transition={{ duration: 0.35, delay: idx * 0.04 }}
                   whileHover={{ y: -5 }}
-                  className="group rounded-2xl bg-[#111111] border border-white/12 hover:border-white/45 p-6 flex flex-col justify-between transition-colors duration-300"
+                  className="group w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(25%-0.9375rem)] rounded-2xl bg-[#111111] border border-white/12 hover:border-white/45 p-6 flex flex-col justify-between transition-colors duration-300"
                 >
                   <div>
                     <button

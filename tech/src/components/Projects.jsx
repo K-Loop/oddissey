@@ -36,7 +36,7 @@ export default function Projects({ onBookRepair }) {
           </a>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="flex flex-wrap justify-center gap-5">
           {REPAIR_SERVICES.map((item, idx) => {
             const Icon = item.icon;
             return (
@@ -47,7 +47,7 @@ export default function Projects({ onBookRepair }) {
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.5, delay: idx * 0.06 }}
                 whileHover={{ y: -5 }}
-                className="group rounded-2xl bg-[#F6F6F6] border border-black/12 hover:border-black p-6 sm:p-7 flex flex-col justify-between transition-colors duration-300"
+                className="group w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.875rem)] rounded-2xl bg-[#F6F6F6] border border-black/12 hover:border-black p-6 sm:p-7 flex flex-col justify-between transition-colors duration-300"
               >
                 <div>
                   <div className="relative h-36 rounded-xl overflow-hidden mb-5 bg-black/5">
