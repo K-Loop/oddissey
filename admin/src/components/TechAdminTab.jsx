@@ -4,7 +4,7 @@ import { apiRequest } from '../api/client';
 import { deleteUploadedFileIfBackend, formatStorageSize, uploadAndCompressToWebp } from '../utils/imageUpload';
 import BranchManagerCard from './BranchManagerCard';
 
-const PRODUCT_CATS = ['All', 'AE Smart TVs', 'PC Cabinets', 'Speakers', 'Woofers', 'Electronic Items'];
+const PRODUCT_CATS = ['All', 'AE Smart TVs', 'Zebronics Speakers & Woofers', 'CPU Cabinets', 'Electronic Items'];
 const REPAIR_STATUSES = ['All', 'Received', 'Diagnosing', 'In Repair', 'Ready', 'Delivered'];
 const REPAIR_BRANDS = ['All', 'Apple MacBook', 'Dell XPS / Inspiron', 'HP Spectre / Pavilion', 'Lenovo ThinkPad / Legion', 'Asus ROG / ZenBook', 'MSI / Acer', 'AE Smart TV', 'Samsung / LG / Sony TV', 'Other'];
 

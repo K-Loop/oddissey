@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FaDesktop, FaExpandAlt, FaPlus, FaServer, FaShoppingBag, FaTv, FaVolumeUp, FaWhatsapp } from 'react-icons/fa';
 import { HiArrowLeft, HiMinus, HiSearch, HiTrash, HiX } from 'react-icons/hi';
-import { STORE_CATEGORIES, STORE_PRODUCTS, TECH_IMAGES } from '../data/techData';
+import { STORE_CATEGORIES, STORE_PRODUCTS, TECH_IMAGES, TV_OS_TYPES } from '../data/techData';
 import { buildWhatsAppUrl } from './Navbar';
 
 function getCategoryIcon(category) {
@@ -54,6 +54,7 @@ export default function EcommercePage({
 }) {
   const [products, setProducts] = useState(() => loadStoreProducts());
   const [category, setCategory] = useState('All');
+  const [tvOsFilter, setTvOsFilter] = useState('All');
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('featured');
   const [bagOpen, setBagOpen] = useState(false);
@@ -73,12 +74,16 @@ export default function EcommercePage({
     const q = search.trim().toLowerCase();
     let list = products.filter((p) => {
       const matchCat = category === 'All' || p.category === category;
+      const matchOs =
+        tvOsFilter === 'All' ||
+        (p.category === 'AE Smart TVs' && p.tvOs === tvOsFilter);
       const matchQuery =
         !q ||
         p.name.toLowerCase().includes(q) ||
         p.spec.toLowerCase().includes(q) ||
+        (p.brand || '').toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q);
-      return matchCat && matchQuery;
+      return matchCat && matchOs && matchQuery;
     });
 
     if (sortBy === 'low') {
@@ -87,7 +92,7 @@ export default function EcommercePage({
       list = [...list].sort((a, b) => b.priceValue - a.priceValue);
     }
     return list;
-  }, [products, category, search, sortBy]);
+  }, [products, category, tvOsFilter, search, sortBy]);
 
   const bagCount = bag.reduce((sum, item) => sum + item.qty, 0);
   const bagTotal = bag.reduce((sum, item) => sum + item.priceValue * item.qty, 0);
@@ -152,47 +157,77 @@ export default function EcommercePage({
         </div>
 
         {/* Search, Category Filter & Sort Bar */}
-        <div className="py-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2">
-            {STORE_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategory(cat)}
-                className={`px-4 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                  category === cat
-                    ? 'bg-white text-[#050505]'
-                    : 'bg-[#111111] border border-white/12 text-[#A7A9AC] hover:text-white'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <div className="relative">
-              <HiSearch className="w-4 h-4 text-[#A7A9AC] absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search TV, cabinet, speaker..."
-                className="w-full sm:w-64 pl-10 pr-4 py-2 rounded-full bg-[#111111] border border-white/15 text-xs text-white placeholder:text-[#A7A9AC] focus:outline-none focus:border-white/50"
-              />
+        <div className="py-7 space-y-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              {STORE_CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => {
+                    setCategory(cat);
+                    if (cat !== 'AE Smart TVs' && cat !== 'All') setTvOsFilter('All');
+                  }}
+                  className={`px-4 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                    category === cat
+                      ? 'bg-white text-[#050505]'
+                      : 'bg-[#111111] border border-white/12 text-[#A7A9AC] hover:text-white'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
             </div>
 
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              aria-label="Sort products"
-              className="px-4 py-2 rounded-full bg-[#111111] border border-white/15 text-xs text-white focus:outline-none focus:border-white/50"
-            >
-              <option value="featured">Sort: Featured</option>
-              <option value="low">Price: Low to High</option>
-              <option value="high">Price: High to Low</option>
-            </select>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div className="relative">
+                <HiSearch className="w-4 h-4 text-[#A7A9AC] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search AE TV, Zebronics, cabinet..."
+                  className="w-full sm:w-64 pl-10 pr-4 py-2 rounded-full bg-[#111111] border border-white/15 text-xs text-white placeholder:text-[#A7A9AC] focus:outline-none focus:border-white/50"
+                />
+              </div>
+
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                aria-label="Sort products"
+                className="px-4 py-2 rounded-full bg-[#111111] border border-white/15 text-xs text-white focus:outline-none focus:border-white/50"
+              >
+                <option value="featured">Sort: Featured</option>
+                <option value="low">Price: Low to High</option>
+                <option value="high">Price: High to Low</option>
+              </select>
+            </div>
           </div>
+
+          {(category === 'All' || category === 'AE Smart TVs') && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] uppercase tracking-[0.2em] text-[#A7A9AC] mr-1">
+                AE TV Platform:
+              </span>
+              {TV_OS_TYPES.map((os) => (
+                <button
+                  key={os}
+                  type="button"
+                  onClick={() => {
+                    setTvOsFilter(os);
+                    if (os !== 'All') setCategory('AE Smart TVs');
+                  }}
+                  className={`px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                    tvOsFilter === os
+                      ? 'bg-[#E5E4E2] text-[#050505]'
+                      : 'bg-[#111111] border border-white/12 text-[#A7A9AC] hover:text-white'
+                  }`}
+                >
+                  {os === 'All' ? 'All TVs (WebOS / Android / Google)' : os}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* E-Commerce Grid */}
@@ -201,7 +236,7 @@ export default function EcommercePage({
             No electronics matched &ldquo;{search}&rdquo;. Try clearing your filter.
           </div>
         ) : (
-          <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <motion.div layout className="flex flex-wrap justify-center gap-5">
             {filteredProducts.map((product, idx) => {
               const Icon = product.icon;
               return (
@@ -212,7 +247,7 @@ export default function EcommercePage({
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.35, delay: idx * 0.03 }}
                   whileHover={{ y: -5 }}
-                  className="group rounded-2xl bg-[#111111] border border-white/12 hover:border-white/45 p-6 flex flex-col justify-between transition-colors"
+                  className="group w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.875rem)] xl:w-[calc(25%-0.9375rem)] rounded-2xl bg-[#111111] border border-white/12 hover:border-white/45 p-6 flex flex-col justify-between transition-colors"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-4">
