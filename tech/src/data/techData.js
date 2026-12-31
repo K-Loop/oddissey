@@ -14,20 +14,24 @@ import {
   FaWifi,
 } from 'react-icons/fa';
 
-import tvOledImg from '../assets/tv-oled.jpg';
 import pcSetupImg from '../assets/pc-setup.jpg';
 import pcCaseImg from '../assets/pc-case.jpg';
-import speakerImg from '../assets/speaker.jpg';
 import repairBoardImg from '../assets/repair-board.jpg';
 import repairDeskImg from '../assets/repair-desk.jpg';
 import repairScreenImg from '../assets/repair-screen.jpg';
 import repairLaptopImg from '../assets/repair-laptop.jpg';
 
+const SMART_TV_IMG_1 = 'https://images.unsplash.com/photo-1601944179066-29786cb9d32a?auto=format&fit=crop&w=900&q=80';
+const SMART_TV_IMG_2 = 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=900&q=80';
+const SMART_TV_IMG_3 = 'https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=900&q=80';
+const SPEAKER_IMG_1 = 'https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=900&q=80';
+const SPEAKER_IMG_2 = 'https://images.unsplash.com/photo-1634003311900-794c2288355e?auto=format&fit=crop&w=900&q=80';
+
 export const TECH_IMAGES = {
-  tvOledImg,
+  tvOledImg: SMART_TV_IMG_1,
   pcSetupImg,
   pcCaseImg,
-  speakerImg,
+  speakerImg: SPEAKER_IMG_1,
   repairBoardImg,
   repairDeskImg,
   repairScreenImg,
@@ -133,7 +137,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 24,990',
     warranty: '2-Year AE Brand Warranty',
     badge: '43" Google TV',
-    image: tvOledImg,
+    image: SMART_TV_IMG_1,
     icon: FaTv,
   },
   {
@@ -163,7 +167,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 41,990',
     warranty: '2-Year AE Brand Warranty',
     badge: '55" WebOS',
-    image: tvOledImg,
+    image: SMART_TV_IMG_2,
     icon: FaTv,
   },
   {
@@ -208,7 +212,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 1,34,990',
     warranty: '3-Year AE Brand Warranty',
     badge: '85" WebOS',
-    image: tvOledImg,
+    image: SMART_TV_IMG_3,
     icon: FaTv,
   },
   {
@@ -253,7 +257,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 9,490',
     warranty: '1-Year Zebronics Warranty',
     badge: 'Zebronics Tower',
-    image: speakerImg,
+    image: SPEAKER_IMG_2,
     icon: FaVolumeUp,
   },
   {
@@ -281,7 +285,7 @@ export const STORE_PRODUCTS = [
     price: '₹ 2,990',
     warranty: '1-Year Zebronics Warranty',
     badge: 'Zebronics 2.1',
-    image: speakerImg,
+    image: SPEAKER_IMG_1,
     icon: FaVolumeUp,
   },
 
@@ -464,7 +468,7 @@ export const REPAIR_SERVICES = [
     turnaround: 'Same Day • 3–5 Hrs',
     startingPrice: 'From ₹ 2,400',
     description: 'LED/QLED/OLED backlight strip replacement, COF bonding, and dim/half-screen fixes.',
-    image: tvOledImg,
+    image: SMART_TV_IMG_1,
     icon: FaTv,
   },
   {
