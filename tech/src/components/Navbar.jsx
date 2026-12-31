@@ -36,7 +36,7 @@ export function TechAlckLogo({ size = 'md', scrolled = false, variant = 'navbar'
 const NAV_ITEMS = [
   { id: 'home', label: 'Home', type: 'page' },
   { id: 'store', label: 'Store', type: 'page' },
-  { id: 'service', label: 'Laptop Repair', type: 'page' },
+  { id: 'service', label: 'Laptop & TV Repair', type: 'page' },
   { id: 'about', label: 'Why Us', type: 'section', href: '#about' },
   { id: 'testimonials', label: 'Reviews', type: 'section', href: '#testimonials' },
   { id: 'faq', label: 'FAQ', type: 'section', href: '#faq' },
