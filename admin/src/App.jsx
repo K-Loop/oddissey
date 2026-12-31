@@ -295,6 +295,56 @@ export default function App() {
         {activeTab === 'salon' && <SalonAdminTab token={token} onToast={showToast} />}
         {activeTab === 'gold' && <GoldAdminTab token={token} onToast={showToast} />}
         {activeTab === 'tech' && <TechAdminTab token={token} onToast={showToast} />}
+
+        {/* SEO, AEO & GEO Ecosystem Status */}
+        <div className="mt-10 rounded-2xl bg-[#111111] border border-white/12 p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
+            <div>
+              <span className="text-[10px] uppercase tracking-[0.24em] text-[#D4AF37]">
+                Technical SEO &bull; AEO &bull; GEO Entity Network
+              </span>
+              <h3 className="font-['Cormorant_Garamond',serif] text-2xl font-semibold text-white mt-0.5">
+                Sitemap, Robots &amp; Schema.org Status
+              </h3>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <a
+                href="/sitemap.xml"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-1.5 rounded-full bg-[#080808] border border-white/15 text-[#E5E4E2] hover:border-[#D4AF37]"
+              >
+                Master Sitemap XML &rarr;
+              </a>
+              <a
+                href="/robots.txt"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-1.5 rounded-full bg-[#080808] border border-white/15 text-[#E5E4E2] hover:border-[#D4AF37]"
+              >
+                robots.txt &rarr;
+              </a>
+            </div>
+          </div>
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div className="rounded-xl bg-[#080808] border border-white/10 p-3.5">
+              <p className="text-[#F5D477] font-semibold">Parent Hub (/)</p>
+              <p className="text-[#A7A9AC] mt-1">Organization + WebSite Schema &bull; Branch Directory</p>
+            </div>
+            <div className="rounded-xl bg-[#080808] border border-white/10 p-3.5">
+              <p className="text-[#F5D477] font-semibold">Salon (/salon/)</p>
+              <p className="text-[#A7A9AC] mt-1">HairSalon Schema &bull; Men&apos;s-Only &bull; sitemap-salon.xml</p>
+            </div>
+            <div className="rounded-xl bg-[#080808] border border-white/10 p-3.5">
+              <p className="text-white font-semibold">Tech (/tech/)</p>
+              <p className="text-[#A7A9AC] mt-1">ElectronicsStore Schema &bull; Laptop &amp; TV &bull; sitemap-tech.xml</p>
+            </div>
+            <div className="rounded-xl bg-[#080808] border border-white/10 p-3.5">
+              <p className="text-[#E5C46B] font-semibold">Gold (/gold/)</p>
+              <p className="text-[#A7A9AC] mt-1">FinancialService Schema &bull; Gold Buying &bull; sitemap-gold.xml</p>
+            </div>
+          </div>
+        </div>
       </main>
 
       {/* Toast */}

@@ -8,6 +8,7 @@ import About from './components/About';
 import Gallery from './components/Gallery';
 import Reviews from './components/Reviews';
 import BranchLocator from './components/BranchLocator';
+import FAQ from './components/FAQ';
 import AppointmentCTA from './components/AppointmentCTA';
 import Footer from './components/Footer';
 import BookingModal from './components/BookingModal';
@@ -46,6 +47,7 @@ export default function App() {
         <Gallery />
         <Reviews />
         <BranchLocator />
+        <FAQ />
         <AppointmentCTA onBookClick={() => openBooking()} />
       </main>
 
