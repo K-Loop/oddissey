@@ -4,31 +4,13 @@ import { HiExternalLink, HiLocationMarker, HiPhone, HiSearch } from 'react-icons
 
 const DEFAULT_GOLD_BRANCHES = [
   {
-    id: 'mumbai',
-    city: 'Mumbai',
-    name: 'Oddissey Flagship — Bandra Kurla Complex',
-    address: 'Suite 402, Crest Tower, G Block BKC, Mumbai 400051',
-    phone: '+91 98765 43210',
+    id: 'gold-chennai',
+    city: 'Chennai',
+    name: 'Oddissey Gold Exchange — Chennai',
+    address: 'APOLO SMART TV, Chennai, Tamil Nadu',
+    phone: '+91 79715 49236',
     hours: 'Mon – Sun: 10:00 AM – 8:00 PM',
-    mapUrl: 'https://maps.google.com/?q=19.0653,72.8682',
-  },
-  {
-    id: 'delhi',
-    city: 'Delhi NCR',
-    name: 'Oddissey Private Lounge — Connaught Place',
-    address: '14 Inner Circle, Block B, Connaught Place, New Delhi 110001',
-    phone: '+91 98765 43211',
-    hours: 'Mon – Sun: 10:00 AM – 8:00 PM',
-    mapUrl: 'https://maps.google.com/?q=28.6315,77.2167',
-  },
-  {
-    id: 'bengaluru',
-    city: 'Bengaluru',
-    name: 'Oddissey Exchange — Indiranagar',
-    address: '72, 100 Feet Road, HAL 2nd Stage, Indiranagar, Bengaluru 560038',
-    phone: '+91 98765 43212',
-    hours: 'Mon – Sun: 10:00 AM – 8:00 PM',
-    mapUrl: 'https://maps.google.com/?q=12.9784,77.6408',
+    mapUrl: 'https://share.google/7DUWLSN0HxkCCPnTy',
   },
 ];
 
@@ -66,7 +48,7 @@ function getDirectUrl(mapUrl, address) {
 
 function loadBranches() {
   try {
-    const raw = localStorage.getItem('oddissey_admin_demo_db_v1');
+    const raw = localStorage.getItem('oddissey_admin_demo_db_v2');
     if (!raw) return DEFAULT_GOLD_BRANCHES;
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed?.gold?.branches) && parsed.gold.branches.length > 0) {

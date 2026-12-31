@@ -14,7 +14,7 @@ function getCategoryIcon(category) {
 
 function loadStoreProducts() {
   try {
-    const raw = localStorage.getItem('oddissey_admin_demo_db_v1');
+    const raw = localStorage.getItem('oddissey_admin_demo_db_v2');
     if (!raw) return STORE_PRODUCTS;
     const db = JSON.parse(raw);
     const adminItems = db?.tech?.products;

@@ -49,7 +49,7 @@ const GALLERY_ITEMS = [
 
 function loadSalonGallery() {
   try {
-    const raw = localStorage.getItem('oddissey_admin_demo_db_v1');
+    const raw = localStorage.getItem('oddissey_admin_demo_db_v2');
     if (!raw) return GALLERY_ITEMS;
     const parsed = JSON.parse(raw);
     const adminGallery = parsed?.salon?.gallery;

@@ -3,22 +3,13 @@ import { HiExternalLink, HiLocationMarker, HiPhone } from 'react-icons/hi';
 
 const DEFAULT_TECH_BRANCHES = [
   {
-    id: 'tech-br-1',
-    city: 'Bengaluru',
-    name: 'Oddissey Tech Lab & Store — Koramangala',
-    address: '80 Feet Road, 4th Block Koramangala, Bengaluru 560034',
-    phone: '+91 98765 02001',
+    id: 'tech-chennai',
+    city: 'Chennai',
+    name: 'Oddissey Tech Store & Service Lab — Chennai',
+    address: 'APOLO SMART TV, Chennai, Tamil Nadu',
+    phone: '+91 79715 49236',
     hours: 'Mon - Sun: 10:00 AM - 8:30 PM',
-    mapUrl: 'https://maps.google.com/?q=12.9352,77.6245',
-  },
-  {
-    id: 'tech-br-2',
-    city: 'Hyderabad',
-    name: 'Oddissey Tech Hub — Madhapur',
-    address: 'Hitech City Main Road, Madhapur, Hyderabad 500081',
-    phone: '+91 98765 02002',
-    hours: 'Mon - Sun: 10:00 AM - 8:30 PM',
-    mapUrl: 'https://maps.google.com/?q=17.4483,78.3915',
+    mapUrl: 'https://share.google/7DUWLSN0HxkCCPnTy',
   },
 ];
 
@@ -56,7 +47,7 @@ function getDirectUrl(mapUrl, address) {
 
 function loadBranches() {
   try {
-    const raw = localStorage.getItem('oddissey_admin_demo_db_v1');
+    const raw = localStorage.getItem('oddissey_admin_demo_db_v2');
     if (!raw) return DEFAULT_TECH_BRANCHES;
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed?.tech?.branches) && parsed.tech.branches.length > 0) {

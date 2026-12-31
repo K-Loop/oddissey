@@ -3,22 +3,31 @@ import { HiExternalLink, HiLocationMarker, HiPhone } from 'react-icons/hi';
 
 const DEFAULT_SALON_BRANCHES = [
   {
-    id: 'sal-br-1',
-    city: 'Mumbai',
-    name: 'Oddissey Salon — Bandra West',
-    address: '16th Road, Pali Hill, Bandra West, Mumbai 400050',
-    phone: '+91 98765 01001',
+    id: 'sal-ashok-nagar',
+    city: 'Chennai',
+    name: 'Oddissey Salon — Ashok Nagar',
+    address: 'Ashok Nagar, Chennai, Tamil Nadu',
+    phone: '+91 79715 49236',
     hours: 'Tue - Sun: 10:00 AM - 8:00 PM',
-    mapUrl: 'https://maps.google.com/?q=19.0607,72.8362',
+    mapUrl: 'https://maps.app.goo.gl/61xtsaZFfZjsvSTv8',
   },
   {
-    id: 'sal-br-2',
-    city: 'Bengaluru',
-    name: 'Oddissey Salon — Indiranagar',
-    address: '100 Feet Road, HAL 2nd Stage, Indiranagar, Bengaluru 560038',
-    phone: '+91 98765 01002',
+    id: 'sal-mandaveli',
+    city: 'Chennai',
+    name: 'Oddissey Salon — Mandaveli',
+    address: 'Mandaveli, Chennai, Tamil Nadu',
+    phone: '+91 79715 49236',
     hours: 'Tue - Sun: 10:00 AM - 8:00 PM',
-    mapUrl: 'https://maps.google.com/?q=12.9784,77.6408',
+    mapUrl: 'https://maps.app.goo.gl/999Ns4KzVpNuCRsr7',
+  },
+  {
+    id: 'sal-west-mambalam',
+    city: 'Chennai',
+    name: 'Oddissey Salon — West Mambalam',
+    address: 'West Mambalam, Chennai, Tamil Nadu',
+    phone: '+91 79715 49236',
+    hours: 'Tue - Sun: 10:00 AM - 8:00 PM',
+    mapUrl: 'https://maps.app.goo.gl/6eFLpCeMZ8xjwngw6',
   },
 ];
 
@@ -56,7 +65,7 @@ function getDirectUrl(mapUrl, address) {
 
 function loadBranches() {
   try {
-    const raw = localStorage.getItem('oddissey_admin_demo_db_v1');
+    const raw = localStorage.getItem('oddissey_admin_demo_db_v2');
     if (!raw) return DEFAULT_SALON_BRANCHES;
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed?.salon?.branches) && parsed.salon.branches.length > 0) {

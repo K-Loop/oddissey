@@ -3,41 +3,40 @@
     "settings": {
       "brandName": "Oddissey Salon",
       "tagline": "Style. Craft. Legacy.",
-      "phone": "+1 (555) 019-2834",
-      "whatsapp": "15550192834",
-      "address": "428 Atelier Avenue, Mayfair District",
+      "phone": "+91 79715 49236",
+      "whatsapp": "917971549236",
+      "address": "Ashok Nagar, Mandaveli & West Mambalam, Chennai",
       "hours": "Tue - Sun: 10:00 AM - 8:00 PM"
     },
-    "bookings": [
+    "gallery": [],
+    "bookings": [],
+    "branches": [
       {
-        "id": "sal-101",
-        "name": "Arjun Kapoor",
-        "phone": "+91 98765 11223",
-        "service": "Signature Cuts",
-        "date": "2026-12-30",
-        "time": "11:00 AM",
-        "status": "Confirmed",
-        "createdAt": "2026-12-30T08:15:00.000Z"
+        "id": "sal-ashok-nagar",
+        "city": "Chennai",
+        "name": "Oddissey Salon — Ashok Nagar",
+        "address": "Ashok Nagar, Chennai, Tamil Nadu",
+        "phone": "+91 79715 49236",
+        "hours": "Tue - Sun: 10:00 AM - 8:00 PM",
+        "mapUrl": "https://maps.app.goo.gl/61xtsaZFfZjsvSTv8"
       },
       {
-        "id": "sal-102",
-        "name": "Vikram Singh",
-        "phone": "+91 98201 44556",
-        "service": "Hot-Towel Shave",
-        "date": "2026-12-30",
-        "time": "2:30 PM",
-        "status": "Pending",
-        "createdAt": "2026-12-30T09:00:00.000Z"
+        "id": "sal-mandaveli",
+        "city": "Chennai",
+        "name": "Oddissey Salon — Mandaveli",
+        "address": "Mandaveli, Chennai, Tamil Nadu",
+        "phone": "+91 79715 49236",
+        "hours": "Tue - Sun: 10:00 AM - 8:00 PM",
+        "mapUrl": "https://maps.app.goo.gl/999Ns4KzVpNuCRsr7"
       },
       {
-        "id": "sal-103",
-        "name": "Rohan Malhotra",
-        "phone": "+91 98111 77889",
-        "service": "Beard Sculpting",
-        "date": "2026-12-31",
-        "time": "4:30 PM",
-        "status": "Completed",
-        "createdAt": "2026-12-29T16:40:00.000Z"
+        "id": "sal-west-mambalam",
+        "city": "Chennai",
+        "name": "Oddissey Salon — West Mambalam",
+        "address": "West Mambalam, Chennai, Tamil Nadu",
+        "phone": "+91 79715 49236",
+        "hours": "Tue - Sun: 10:00 AM - 8:00 PM",
+        "mapUrl": "https://maps.app.goo.gl/6eFLpCeMZ8xjwngw6"
       }
     ]
   },
@@ -49,196 +48,31 @@
       "lastUpdated": "Today, 10:30 AM IST",
       "disclaimer": "Displayed figures are indicative bullion rates. Final payout is calculated against live market benchmarks at XRF verification."
     },
-    "valuations": [
-      {
-        "id": "gld-201",
-        "name": "Priya Sharma",
-        "phone": "+91 98765 43210",
-        "weight": 32,
-        "city": "Mumbai",
-        "service": "Sell Old Gold",
-        "status": "New",
-        "createdAt": "2026-12-30T07:50:00.000Z"
-      },
-      {
-        "id": "gld-202",
-        "name": "Rohit Mehta",
-        "phone": "+91 98450 99887",
-        "weight": 55,
-        "city": "Delhi NCR",
-        "service": "Release Pledged Gold",
-        "status": "Contacted",
-        "createdAt": "2026-12-29T13:20:00.000Z"
-      },
-      {
-        "id": "gld-203",
-        "name": "Anitha Krishnan",
-        "phone": "+91 97400 12345",
-        "weight": 18,
-        "city": "Bengaluru",
-        "service": "Gold Coins & Bars",
-        "status": "Completed",
-        "createdAt": "2026-12-28T11:10:00.000Z"
-      }
-    ],
+    "valuations": [],
     "branches": [
       {
-        "id": "mumbai",
-        "city": "Mumbai",
-        "name": "Oddissey Flagship — Bandra Kurla Complex",
-        "address": "Suite 402, Crest Tower, G Block BKC, Mumbai 400051",
-        "phone": "+91 98765 43210",
-        "hours": "Mon – Sun: 10:00 AM – 8:00 PM"
-      },
-      {
-        "id": "delhi",
-        "city": "Delhi NCR",
-        "name": "Oddissey Private Lounge — Connaught Place",
-        "address": "14 Inner Circle, Block B, Connaught Place, New Delhi 110001",
-        "phone": "+91 98765 43211",
-        "hours": "Mon – Sun: 10:00 AM – 8:00 PM"
-      },
-      {
-        "id": "bengaluru",
-        "city": "Bengaluru",
-        "name": "Oddissey Exchange — Indiranagar",
-        "address": "72, 100 Feet Road, HAL 2nd Stage, Indiranagar, Bengaluru 560038",
-        "phone": "+91 98765 43212",
-        "hours": "Mon – Sun: 10:00 AM – 8:00 PM"
-      },
-      {
-        "id": "hyderabad",
-        "city": "Hyderabad",
-        "name": "Oddissey Atelier — Jubilee Hills",
-        "address": "Road No. 36, Jubilee Hills, Hyderabad 500033",
-        "phone": "+91 98765 43213",
-        "hours": "Mon – Sun: 10:00 AM – 8:00 PM"
+        "id": "gold-chennai",
+        "city": "Chennai",
+        "name": "Oddissey Gold Exchange — Chennai",
+        "address": "APOLO SMART TV, Chennai, Tamil Nadu",
+        "phone": "+91 79715 49236",
+        "hours": "Mon – Sun: 10:00 AM – 8:00 PM",
+        "mapUrl": "https://share.google/7DUWLSN0HxkCCPnTy"
       }
     ]
   },
   "tech": {
-    "products": [
+    "products": [],
+    "repairs": [],
+    "branches": [
       {
-        "id": "oled-55",
-        "sku": "OD-TV-5501",
-        "category": "Smart TVs",
-        "name": "55\" 4K OLED Cinema Smart TV",
-        "brand": "Oddissey Vision",
-        "spec": "120Hz Dolby Vision • Ultra-Slim Bezel • HDMI 2.1",
-        "priceValue": 74990,
-        "warranty": "2-Year Brand Warranty",
-        "badge": "Flagship",
-        "inStock": true
-      },
-      {
-        "id": "qled-43",
-        "sku": "OD-TV-4302",
-        "category": "Smart TVs",
-        "name": "43\" 4K QLED Pro Google TV",
-        "brand": "Oddissey Vision",
-        "spec": "HDR10+ • 40W Dolby Atmos • Voice Remote",
-        "priceValue": 32490,
-        "warranty": "1-Year Brand Warranty",
-        "badge": "Bestseller",
-        "inStock": true
-      },
-      {
-        "id": "cab-obsidian",
-        "sku": "OD-CB-01",
-        "category": "PC Cabinets",
-        "name": "Obsidian ATX Tempered Glass Cabinet",
-        "brand": "Oddissey Rig",
-        "spec": "Dual-Chamber • 4x ARGB PWM Fans • USB-C Front I/O",
-        "priceValue": 6490,
-        "warranty": "1-Year Replacement",
-        "badge": "Popular",
-        "inStock": true
-      },
-      {
-        "id": "cab-mesh",
-        "sku": "OD-CB-02",
-        "category": "PC Cabinets",
-        "name": "Monolith High-Airflow Mesh Tower",
-        "brand": "Oddissey Rig",
-        "spec": "360mm AIO Support • Magnetic Dust Filters • Steel Frame",
-        "priceValue": 4850,
-        "warranty": "1-Year Replacement",
-        "badge": "Airflow",
-        "inStock": true
-      },
-      {
-        "id": "spk-studio",
-        "sku": "OD-SP-01",
-        "category": "Speakers",
-        "name": "Studio Reference 2.0 Monitor Speakers",
-        "brand": "Oddissey Acoustics",
-        "spec": "120W RMS • Bluetooth 5.3 • Optical & TRS Inputs",
-        "priceValue": 14990,
-        "warranty": "1-Year Warranty",
-        "badge": "Studio",
-        "inStock": true
-      },
-      {
-        "id": "spk-soundbar",
-        "sku": "OD-SP-02",
-        "category": "Speakers",
-        "name": "5.1 Wireless Dolby Soundbar & Sub",
-        "brand": "Oddissey Acoustics",
-        "spec": "420W Output • Wireless Subwoofer • HDMI eARC",
-        "priceValue": 19490,
-        "warranty": "1-Year Warranty",
-        "badge": "Cinema",
-        "inStock": true
-      },
-      {
-        "id": "elec-monitor",
-        "sku": "OD-EL-01",
-        "category": "Electronic Items",
-        "name": "27\" QHD 165Hz IPS Creator Monitor",
-        "brand": "Oddissey Display",
-        "spec": "99% sRGB • Height-Adjustable Stand • 1ms",
-        "priceValue": 18990,
-        "warranty": "3-Year Warranty",
-        "badge": "Creator",
-        "inStock": true
-      },
-      {
-        "id": "elec-ups-hub",
-        "sku": "OD-EL-02",
-        "category": "Electronic Items",
-        "name": "100W GaN Dock & Surge Power Strip",
-        "brand": "Oddissey Power",
-        "spec": "4K60 HDMI • Gigabit Ethernet • Surge Protected",
-        "priceValue": 3490,
-        "warranty": "1-Year Warranty",
-        "badge": "Essential",
-        "inStock": true
-      }
-    ],
-    "repairs": [
-      {
-        "id": "rep-301",
-        "name": "Sneha Reddy",
-        "phone": "+91 98801 55667",
-        "brand": "Apple MacBook",
-        "device": "MacBook Pro 14 M2",
-        "service": "Motherboard & Chip-Level Fix",
-        "issue": "No power after accidental coffee spill",
-        "status": "In Repair",
-        "estimate": "₹ 6,500",
-        "createdAt": "2026-12-30T06:30:00.000Z"
-      },
-      {
-        "id": "rep-302",
-        "name": "Rahul Verma",
-        "phone": "+91 99100 33445",
-        "brand": "Dell XPS / Inspiron",
-        "device": "Dell XPS 15 9520",
-        "service": "Screen & Display Replacement",
-        "issue": "Cracked OLED panel corner",
-        "status": "Received",
-        "estimate": "₹ 14,500",
-        "createdAt": "2026-12-30T08:45:00.000Z"
+        "id": "tech-chennai",
+        "city": "Chennai",
+        "name": "Oddissey Tech Store & Service Lab — Chennai",
+        "address": "APOLO SMART TV, Chennai, Tamil Nadu",
+        "phone": "+91 79715 49236",
+        "hours": "Mon – Sun: 10:00 AM – 8:30 PM",
+        "mapUrl": "https://share.google/7DUWLSN0HxkCCPnTy"
       }
     ]
   }

@@ -87,7 +87,7 @@ export default function ServicePage({ initialIssue = '', onBackHome, onSwitchToS
   const handleSubmit = (e) => {
     e.preventDefault();
     try {
-      const raw = localStorage.getItem('oddissey_admin_demo_db_v1');
+      const raw = localStorage.getItem('oddissey_admin_demo_db_v2');
       if (raw) {
         const db = JSON.parse(raw);
         if (db?.tech?.repairs) {
@@ -101,7 +101,7 @@ export default function ServicePage({ initialIssue = '', onBackHome, onSwitchToS
             issue: formData.notes || 'Walk-in / Online Ticket',
             status: 'Received',
           });
-          localStorage.setItem('oddissey_admin_demo_db_v1', JSON.stringify(db));
+          localStorage.setItem('oddissey_admin_demo_db_v2', JSON.stringify(db));
         }
       }
     } catch {

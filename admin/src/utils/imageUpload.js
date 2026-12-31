@@ -92,7 +92,7 @@ export async function uploadAndCompressToWebp(file, token) {
 
   // 2. Client-side WebP conversion & compression
   const { dataUrl, bytes } = await compressImageInBrowserToWebp(file);
-  const currentRaw = localStorage.getItem('oddissey_admin_demo_db_v1') || '';
+  const currentRaw = localStorage.getItem('oddissey_admin_demo_db_v2') || '';
   const currentBytes = new Blob([currentRaw]).size;
   if (currentBytes + bytes > MAX_STORAGE_BYTES) {
     throw new Error('3 GB storage limit reached. Delete unused items first.');
