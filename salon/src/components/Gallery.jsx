@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Expand, X } from 'lucide-react';
 import menFade from '../assets/men-fade.jpg';
 import menShave from '../assets/men-shave.jpg';
@@ -47,9 +47,42 @@ const GALLERY_ITEMS = [
   },
 ];
 
+function loadSalonGallery() {
+  try {
+    const raw = localStorage.getItem('oddissey_admin_demo_db_v1');
+    if (!raw) return GALLERY_ITEMS;
+    const parsed = JSON.parse(raw);
+    const adminGallery = parsed?.salon?.gallery;
+    if (!Array.isArray(adminGallery) || adminGallery.length === 0) return GALLERY_ITEMS;
+    const normalized = adminGallery.map((g) => ({
+      id: g.id,
+      src: g.image || menFade,
+      title: g.title,
+      category: g.category,
+    }));
+    GALLERY_ITEMS.forEach((base) => {
+      if (!normalized.some((n) => n.title === base.title)) normalized.push(base);
+    });
+    return normalized;
+  } catch {
+    return GALLERY_ITEMS;
+  }
+}
+
 export default function Gallery() {
   const [sectionRef, isVisible] = useReveal();
+  const [items, setItems] = useState(() => loadSalonGallery());
   const [lightboxItem, setLightboxItem] = useState(null);
+
+  useEffect(() => {
+    const sync = () => setItems(loadSalonGallery());
+    window.addEventListener('storage', sync);
+    window.addEventListener('focus', sync);
+    return () => {
+      window.removeEventListener('storage', sync);
+      window.removeEventListener('focus', sync);
+    };
+  }, []);
 
   return (
     <section id="gallery" className="relative py-20 sm:py-24 bg-[#080808]">
@@ -74,7 +107,7 @@ export default function Gallery() {
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
-            {GALLERY_ITEMS.map((item, idx) => (
+            {items.map((item, idx) => (
               <button
                 key={item.id}
                 type="button"
@@ -86,7 +119,7 @@ export default function Gallery() {
                   src={item.src}
                   alt={`${item.title} — ${item.category}`}
                   loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#080808]/90 via-[#080808]/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-3.5 text-left">
                   <div className="self-end w-7 h-7 rounded-full bg-[#080808]/75 border border-[#D4A017]/40 flex items-center justify-center text-[#F5D477]">

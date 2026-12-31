@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { FaImage, FaPlus, FaSearch, FaTrash, FaUpload, FaWhatsapp } from 'react-icons/fa';
 import { apiRequest } from '../api/client';
+import { formatStorageSize, uploadAndCompressToWebp } from '../utils/imageUpload';
 import BranchManagerCard from './BranchManagerCard';
 
 const PRODUCT_CATS = ['All', 'AE Smart TVs', 'PC Cabinets', 'Speakers', 'Woofers', 'Electronic Items'];
@@ -25,11 +26,15 @@ export default function TechAdminTab({ token, onToast }) {
     badge: 'New',
   });
 
-  const handleImageFile = (file, onDone) => {
+  const handleImageFile = async (file, onDone) => {
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => onDone(String(reader.result || ''));
-    reader.readAsDataURL(file);
+    try {
+      const result = await uploadAndCompressToWebp(file, token);
+      onDone(result.url);
+      onToast(`Converted to WebP (${formatStorageSize(result.bytes)})`);
+    } catch (err) {
+      onToast(err.message || 'Image upload failed', true);
+    }
   };
 
   const loadData = useCallback(async () => {

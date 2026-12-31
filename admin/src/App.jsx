@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { FaCoins, FaCut, FaLock, FaMicrochip, FaSignOutAlt, FaSync } from 'react-icons/fa';
+import { FaCoins, FaCut, FaDatabase, FaLock, FaMicrochip, FaSignOutAlt, FaSync } from 'react-icons/fa';
 import { apiRequest } from './api/client';
+import { formatStorageSize, MAX_STORAGE_BYTES } from './utils/imageUpload';
 import oddisseyLogo from './assets/oddissey-logo.png';
 import SalonAdminTab from './components/SalonAdminTab';
 import GoldAdminTab from './components/GoldAdminTab';
@@ -21,11 +22,32 @@ export default function App() {
   const [loginError, setLoginError] = useState('');
   const [activeTab, setActiveTab] = useState('salon');
   const [health, setHealth] = useState({ ok: false, counts: {} });
+  const [storage, setStorage] = useState({ usedBytes: 0, limitBytes: MAX_STORAGE_BYTES, usedPercent: 0 });
   const [toast, setToast] = useState(null);
 
   const showToast = useCallback((message, isError = false) => {
     setToast({ message, isError });
     setTimeout(() => setToast(null), 3200);
+  }, []);
+
+  const refreshStorage = useCallback(async () => {
+    const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    try {
+      const res = await fetch(`${apiBase}/api/storage`);
+      if (res.ok) {
+        const data = await res.json();
+        setStorage(data);
+        return;
+      }
+    } catch {
+      // Fallback to local storage stats
+    }
+    try {
+      const localStats = await apiRequest('/api/storage');
+      setStorage(localStats);
+    } catch {
+      // Ignore
+    }
   }, []);
 
   const checkHealth = useCallback(async () => {
@@ -35,11 +57,14 @@ export default function App() {
     } catch {
       setHealth({ ok: false, counts: {} });
     }
-  }, []);
+    refreshStorage();
+  }, [refreshStorage]);
 
   useEffect(() => {
     checkHealth();
-  }, [checkHealth, activeTab]);
+    window.addEventListener('oddissey-storage-updated', refreshStorage);
+    return () => window.removeEventListener('oddissey-storage-updated', refreshStorage);
+  }, [checkHealth, refreshStorage, activeTab]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -200,6 +225,36 @@ export default function App() {
               {health.counts?.techRepairs ?? '—'}
             </p>
           </div>
+        </div>
+
+        {/* 3 GB Storage Quota Progress Bar */}
+        <div className="mb-8 rounded-2xl bg-[#111111] border border-white/12 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div className="flex items-center gap-2">
+              <FaDatabase className="w-3.5 h-3.5 text-[#D4AF37]" />
+              <span className="text-xs uppercase tracking-[0.2em] text-white font-semibold">
+                Backend Media &amp; Data Storage (Auto WebP Compression)
+              </span>
+            </div>
+            <span className="text-xs text-[#E5E4E2] font-mono">
+              {formatStorageSize(storage.usedBytes)} / 3.00 GB ({Math.max(0.01, storage.usedPercent || 0).toFixed(2)}%)
+            </span>
+          </div>
+          <div className="w-full h-2.5 rounded-full bg-[#050505] border border-white/10 overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-500 ${
+                storage.usedPercent >= 90
+                  ? 'bg-red-500'
+                  : storage.usedPercent >= 75
+                  ? 'bg-amber-400'
+                  : 'bg-gradient-to-r from-[#D4AF37] to-[#F5D477]'
+              }`}
+              style={{ width: `${Math.min(100, Math.max(1.5, storage.usedPercent || 0))}%` }}
+            />
+          </div>
+          <p className="mt-2 text-[11px] text-[#A7A9AC]">
+            Uploaded photos are automatically converted to crisp WebP and compressed without pixelation within the 3 GB ceiling.
+          </p>
         </div>
 
         {/* 3 Website Category Tabs */}

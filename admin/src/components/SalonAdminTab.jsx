@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { FaImage, FaPlus, FaSave, FaSearch, FaTrash, FaUpload, FaWhatsapp } from 'react-icons/fa';
 import { apiRequest } from '../api/client';
+import { formatStorageSize, uploadAndCompressToWebp } from '../utils/imageUpload';
 import BranchManagerCard from './BranchManagerCard';
 
 const STATUS_OPTIONS = ['All', 'Pending', 'Confirmed', 'Completed', 'Cancelled'];
@@ -122,11 +123,15 @@ export default function SalonAdminTab({ token, onToast }) {
     }
   };
 
-  const handleGalleryFile = (file) => {
+  const handleGalleryFile = async (file) => {
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => setNewGalleryItem((prev) => ({ ...prev, image: String(reader.result || '') }));
-    reader.readAsDataURL(file);
+    try {
+      const result = await uploadAndCompressToWebp(file, token);
+      setNewGalleryItem((prev) => ({ ...prev, image: result.url }));
+      onToast(`Converted to WebP (${formatStorageSize(result.bytes)})`);
+    } catch (err) {
+      onToast(err.message || 'Image upload failed', true);
+    }
   };
 
   const handleAddGallery = async (e) => {

@@ -1,25 +1,107 @@
 import cors from 'cors';
 import express from 'express';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import multer from 'multer';
+import sharp from 'sharp';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DB_PATH = resolve(__dirname, 'data', 'db.json');
+const UPLOADS_DIR = resolve(__dirname, 'uploads');
 const PORT = process.env.PORT || 5000;
 const ADMIN_PASSCODE = process.env.ADMIN_PASSCODE || 'oddissey2026';
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || 'oddissey-admin-session-token';
+const MAX_STORAGE_BYTES = 3 * 1024 * 1024 * 1024; // 3 GB hard limit
+
+if (!existsSync(UPLOADS_DIR)) {
+  mkdirSync(UPLOADS_DIR, { recursive: true });
+}
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '50mb' }));
+app.use('/uploads', express.static(UPLOADS_DIR));
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 50 * 1024 * 1024 },
+});
+
+function getStorageStats() {
+  let uploadBytes = 0;
+  let fileCount = 0;
+  if (existsSync(UPLOADS_DIR)) {
+    for (const file of readdirSync(UPLOADS_DIR)) {
+      const full = resolve(UPLOADS_DIR, file);
+      try {
+        const st = statSync(full);
+        if (st.isFile()) {
+          uploadBytes += st.size;
+          fileCount += 1;
+        }
+      } catch {
+        // Ignore unreadable file
+      }
+    }
+  }
+  let dbBytes = 0;
+  if (existsSync(DB_PATH)) {
+    try {
+      dbBytes = statSync(DB_PATH).size;
+    } catch {
+      dbBytes = 0;
+    }
+  }
+  const usedBytes = uploadBytes + dbBytes;
+  const usedPercent = Math.min(100, Number(((usedBytes / MAX_STORAGE_BYTES) * 100).toFixed(4)));
+  return {
+    usedBytes,
+    limitBytes: MAX_STORAGE_BYTES,
+    usedPercent,
+    fileCount,
+  };
+}
+
+/**
+ * Compress any uploaded image into WebP while preserving visual crispness
+ * (never upscales and never drops quality below 76 to avoid pixelation).
+ */
+async function compressToWebp(inputBuffer) {
+  const pipeline = sharp(inputBuffer)
+    .rotate()
+    .resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true });
+
+  const qualities = [84, 80, 76];
+  let best = null;
+  for (const quality of qualities) {
+    best = await pipeline.clone().webp({ quality, smartSubsample: true, effort: 5 }).toBuffer();
+    if (best.length <= 450 * 1024) break;
+  }
+  return best;
+}
 
 function readDb() {
   if (!existsSync(DB_PATH)) {
     mkdirSync(dirname(DB_PATH), { recursive: true });
-    writeFileSync(DB_PATH, JSON.stringify({ salon: { settings: {}, bookings: [] }, gold: { rates: {}, valuations: [], branches: [] }, tech: { products: [], repairs: [] } }, null, 2));
+    writeFileSync(
+      DB_PATH,
+      JSON.stringify(
+        {
+          salon: { settings: {}, bookings: [], gallery: [], branches: [] },
+          gold: { rates: {}, valuations: [], branches: [] },
+          tech: { products: [], repairs: [], branches: [] },
+        },
+        null,
+        2
+      )
+    );
   }
-  return JSON.parse(readFileSync(DB_PATH, 'utf-8'));
+  const parsed = JSON.parse(readFileSync(DB_PATH, 'utf-8'));
+  if (!parsed.salon.gallery) parsed.salon.gallery = [];
+  if (!parsed.salon.branches) parsed.salon.branches = [];
+  if (!parsed.tech.branches) parsed.tech.branches = [];
+  return parsed;
 }
 
 function writeDb(data) {
@@ -40,11 +122,12 @@ function matchesQuery(item, q, fields) {
   return fields.some((f) => String(item[f] || '').toLowerCase().includes(needle));
 }
 
-// Health & Overview
+// Health, Storage & Overview
 app.get('/api/health', (_req, res) => {
   const db = readDb();
   res.json({
     ok: true,
+    storage: getStorageStats(),
     counts: {
       salonBookings: db.salon.bookings.length,
       goldValuations: db.gold.valuations.length,
@@ -53,6 +136,47 @@ app.get('/api/health', (_req, res) => {
       techRepairs: db.tech.repairs.length,
     },
   });
+});
+
+app.get('/api/storage', (_req, res) => {
+  res.json(getStorageStats());
+});
+
+app.post('/api/upload', requireAdmin, upload.single('image'), async (req, res) => {
+  try {
+    const current = getStorageStats();
+    if (current.usedBytes >= MAX_STORAGE_BYTES) {
+      return res.status(413).json({ error: '3 GB backend storage limit reached. Remove unused images first.' });
+    }
+
+    let rawBuffer = req.file?.buffer;
+    if (!rawBuffer && req.body?.dataUrl) {
+      const match = String(req.body.dataUrl).match(/^data:image\/[a-zA-Z0-9+.-]+;base64,(.+)$/);
+      if (match) rawBuffer = Buffer.from(match[1], 'base64');
+    }
+
+    if (!rawBuffer) {
+      return res.status(400).json({ error: 'No valid image provided' });
+    }
+
+    const webpBuffer = await compressToWebp(rawBuffer);
+    if (current.usedBytes + webpBuffer.length > MAX_STORAGE_BYTES) {
+      return res.status(413).json({ error: 'Upload exceeds 3 GB backend storage limit.' });
+    }
+
+    const filename = `img-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}.webp`;
+    writeFileSync(resolve(UPLOADS_DIR, filename), webpBuffer);
+
+    return res.status(201).json({
+      ok: true,
+      url: `/uploads/${filename}`,
+      format: 'webp',
+      bytes: webpBuffer.length,
+      storage: getStorageStats(),
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || 'Image compression failed' });
+  }
 });
 
 // Admin Auth
@@ -118,6 +242,46 @@ app.patch('/api/salon/bookings/:id', requireAdmin, (req, res) => {
 app.delete('/api/salon/bookings/:id', requireAdmin, (req, res) => {
   const db = readDb();
   db.salon.bookings = db.salon.bookings.filter((b) => b.id !== req.params.id);
+  writeDb(db);
+  res.json({ ok: true });
+});
+
+app.get('/api/salon/gallery', (_req, res) => {
+  const db = readDb();
+  res.json(db.salon.gallery || []);
+});
+
+app.post('/api/salon/gallery', requireAdmin, (req, res) => {
+  const db = readDb();
+  const item = { id: `gal-${Date.now().toString(36)}`, ...req.body };
+  db.salon.gallery = [item, ...(db.salon.gallery || [])];
+  writeDb(db);
+  res.status(201).json(item);
+});
+
+app.delete('/api/salon/gallery/:id', requireAdmin, (req, res) => {
+  const db = readDb();
+  db.salon.gallery = (db.salon.gallery || []).filter((g) => g.id !== req.params.id);
+  writeDb(db);
+  res.json({ ok: true });
+});
+
+app.get('/api/salon/branches', (_req, res) => {
+  const db = readDb();
+  res.json(db.salon.branches || []);
+});
+
+app.post('/api/salon/branches', requireAdmin, (req, res) => {
+  const db = readDb();
+  const branch = { id: `sal-br-${Date.now().toString(36)}`, ...req.body };
+  db.salon.branches = [...(db.salon.branches || []), branch];
+  writeDb(db);
+  res.status(201).json(branch);
+});
+
+app.delete('/api/salon/branches/:id', requireAdmin, (req, res) => {
+  const db = readDb();
+  db.salon.branches = (db.salon.branches || []).filter((b) => b.id !== req.params.id);
   writeDb(db);
   res.json({ ok: true });
 });
@@ -201,6 +365,7 @@ app.post('/api/gold/branches', requireAdmin, (req, res) => {
     address: req.body.address || '',
     phone: req.body.phone || '',
     hours: req.body.hours || 'Mon – Sun: 10:00 AM – 8:00 PM',
+    mapUrl: req.body.mapUrl || '',
   };
   db.gold.branches.push(branch);
   writeDb(db);
@@ -308,6 +473,26 @@ app.patch('/api/tech/repairs/:id', requireAdmin, (req, res) => {
 app.delete('/api/tech/repairs/:id', requireAdmin, (req, res) => {
   const db = readDb();
   db.tech.repairs = db.tech.repairs.filter((r) => r.id !== req.params.id);
+  writeDb(db);
+  res.json({ ok: true });
+});
+
+app.get('/api/tech/branches', (_req, res) => {
+  const db = readDb();
+  res.json(db.tech.branches || []);
+});
+
+app.post('/api/tech/branches', requireAdmin, (req, res) => {
+  const db = readDb();
+  const branch = { id: `tech-br-${Date.now().toString(36)}`, ...req.body };
+  db.tech.branches = [...(db.tech.branches || []), branch];
+  writeDb(db);
+  res.status(201).json(branch);
+});
+
+app.delete('/api/tech/branches/:id', requireAdmin, (req, res) => {
+  const db = readDb();
+  db.tech.branches = (db.tech.branches || []).filter((b) => b.id !== req.params.id);
   writeDb(db);
   res.json({ ok: true });
 });

@@ -325,8 +325,25 @@ function readDb() {
 function writeDb(db) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    window.dispatchEvent(new Event('oddissey-storage-updated'));
   } catch {
     // Ignore storage quota restrictions
+  }
+}
+
+const MAX_STORAGE_BYTES = 3 * 1024 * 1024 * 1024; // 3 GB
+
+function getLocalStorageStats() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || '';
+    const usedBytes = new Blob([raw]).size;
+    return {
+      usedBytes,
+      limitBytes: MAX_STORAGE_BYTES,
+      usedPercent: Math.min(100, Number(((usedBytes / MAX_STORAGE_BYTES) * 100).toFixed(5))),
+    };
+  } catch {
+    return { usedBytes: 0, limitBytes: MAX_STORAGE_BYTES, usedPercent: 0 };
   }
 }
 
@@ -344,6 +361,7 @@ export async function apiRequest(path, { method = 'GET', body } = {}) {
   if (pathname === '/api/health') {
     return {
       ok: true,
+      storage: getLocalStorageStats(),
       counts: {
         salonBookings: db.salon.bookings.length,
         goldValuations: db.gold.valuations.length,
@@ -352,6 +370,10 @@ export async function apiRequest(path, { method = 'GET', body } = {}) {
         techRepairs: db.tech.repairs.length,
       },
     };
+  }
+
+  if (pathname === '/api/storage') {
+    return getLocalStorageStats();
   }
 
   if (pathname === '/api/auth/login' && method === 'POST') {
