@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { FaImage, FaPlus, FaSave, FaSearch, FaTrash, FaUpload, FaWhatsapp } from 'react-icons/fa';
+import { FaEdit, FaImage, FaPlus, FaSave, FaSearch, FaTrash, FaUpload, FaWhatsapp } from 'react-icons/fa';
 import { apiRequest } from '../api/client';
-import { formatStorageSize, uploadAndCompressToWebp } from '../utils/imageUpload';
+import { deleteUploadedFileIfBackend, formatStorageSize, uploadAndCompressToWebp } from '../utils/imageUpload';
 import BranchManagerCard from './BranchManagerCard';
 
 const STATUS_OPTIONS = ['All', 'Pending', 'Confirmed', 'Completed', 'Cancelled'];
@@ -36,6 +36,7 @@ export default function SalonAdminTab({ token, onToast }) {
   });
   const [showAdd, setShowAdd] = useState(false);
   const [showAddGallery, setShowAddGallery] = useState(false);
+  const [editingGallery, setEditingGallery] = useState(null);
   const [newGalleryItem, setNewGalleryItem] = useState({
     title: '',
     category: 'Signature Cuts',
@@ -155,10 +156,36 @@ export default function SalonAdminTab({ token, onToast }) {
     }
   };
 
-  const deleteGalleryItem = async (id) => {
+  const handleSaveEditGallery = async (e) => {
+    e.preventDefault();
+    if (!editingGallery) return;
     try {
-      await apiRequest(`/api/salon/gallery/${id}`, { method: 'DELETE', token });
-      onToast('Gallery image removed');
+      const original = gallery.find((g) => g.id === editingGallery.id);
+      await apiRequest(`/api/salon/gallery/${editingGallery.id}`, {
+        method: 'PATCH',
+        body: {
+          title: editingGallery.title,
+          category: editingGallery.category,
+          image: editingGallery.image,
+        },
+        token,
+      });
+      if (original?.image && original.image !== editingGallery.image) {
+        await deleteUploadedFileIfBackend(original.image, token);
+      }
+      setEditingGallery(null);
+      onToast('Gallery image updated');
+      loadData();
+    } catch (err) {
+      onToast(err.message, true);
+    }
+  };
+
+  const deleteGalleryItem = async (item) => {
+    try {
+      await apiRequest(`/api/salon/gallery/${item.id}`, { method: 'DELETE', token });
+      await deleteUploadedFileIfBackend(item.image, token);
+      onToast('Gallery image removed from storage');
       loadData();
     } catch (err) {
       onToast(err.message, true);
@@ -493,6 +520,67 @@ export default function SalonAdminTab({ token, onToast }) {
           </form>
         )}
 
+        {editingGallery && (
+          <form onSubmit={handleSaveEditGallery} className="mt-5 p-4 rounded-xl bg-[#080808] border border-[#D4AF37]/40 space-y-3 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-[#F5D477] uppercase tracking-wider">Edit Gallery Photo: {editingGallery.title}</span>
+              <button type="button" onClick={() => setEditingGallery(null)} className="text-[#A7A9AC] hover:text-white cursor-pointer">
+                Cancel
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input
+                type="text"
+                required
+                value={editingGallery.title}
+                onChange={(e) => setEditingGallery({ ...editingGallery, title: e.target.value })}
+                className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
+              />
+              <select
+                value={editingGallery.category}
+                onChange={(e) => setEditingGallery({ ...editingGallery, category: e.target.value })}
+                className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
+              >
+                {SERVICE_OPTIONS.filter((s) => s !== 'All').map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+              <button type="submit" className="px-4 py-2 rounded-lg bg-white text-[#050505] font-semibold cursor-pointer">
+                Save Changes
+              </button>
+            </div>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+              <input
+                type="url"
+                placeholder="Image URL"
+                value={editingGallery.image || ''}
+                onChange={(e) => setEditingGallery({ ...editingGallery, image: e.target.value })}
+                className="flex-1 w-full px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
+              />
+              <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#171717] border border-white/15 text-white hover:border-[#D4AF37] cursor-pointer shrink-0">
+                <FaUpload className="w-3 h-3" />
+                <span>Replace WebP</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const result = await uploadAndCompressToWebp(file, token);
+                      setEditingGallery((prev) => ({ ...prev, image: result.url }));
+                      onToast(`Converted to WebP (${formatStorageSize(result.bytes)})`);
+                    } catch (err) {
+                      onToast(err.message || 'Upload failed', true);
+                    }
+                  }}
+                />
+              </label>
+            </div>
+          </form>
+        )}
+
         <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {gallery.map((item) => (
             <div key={item.id} className="rounded-xl overflow-hidden bg-[#080808] border border-white/10 group">
@@ -501,19 +589,31 @@ export default function SalonAdminTab({ token, onToast }) {
                   <img
                     src={item.image}
                     alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                   />
                 ) : (
                   <FaImage className="w-6 h-6 text-[#A7A9AC]" />
                 )}
-                <button
-                  type="button"
-                  onClick={() => deleteGalleryItem(item.id)}
-                  className="absolute top-3 right-3 w-8 h-8 rounded-lg bg-black/75 border border-white/15 text-[#A7A9AC] hover:text-red-400 flex items-center justify-center cursor-pointer"
-                  aria-label={`Remove ${item.title}`}
-                >
-                  <FaTrash className="w-3 h-3" />
-                </button>
+                <div className="absolute top-3 right-3 flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setEditingGallery({ ...item })}
+                    className="w-8 h-8 rounded-lg bg-black/75 border border-white/15 text-[#A7A9AC] hover:text-white flex items-center justify-center cursor-pointer"
+                    aria-label={`Edit ${item.title}`}
+                    title="Edit photo"
+                  >
+                    <FaEdit className="w-3 h-3" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteGalleryItem(item)}
+                    className="w-8 h-8 rounded-lg bg-black/75 border border-white/15 text-[#A7A9AC] hover:text-red-400 flex items-center justify-center cursor-pointer"
+                    aria-label={`Remove ${item.title}`}
+                    title="Delete photo & free storage"
+                  >
+                    <FaTrash className="w-3 h-3" />
+                  </button>
+                </div>
               </div>
               <div className="p-3.5 flex items-center justify-between gap-2">
                 <div>

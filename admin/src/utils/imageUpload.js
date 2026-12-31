@@ -101,3 +101,26 @@ export async function uploadAndCompressToWebp(file, token) {
   window.dispatchEvent(new Event('oddissey-storage-updated'));
   return { url: dataUrl, bytes, backend: false };
 }
+
+/**
+ * Physically deletes an uploaded image from the Express backend's uploads folder
+ * when an item is deleted or its image is replaced.
+ */
+export async function deleteUploadedFileIfBackend(imageUrl, token) {
+  if (!imageUrl || typeof imageUrl !== 'string') return;
+  if (!imageUrl.includes('/uploads/')) return;
+  try {
+    await fetch(`${API_BASE}/api/upload`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { 'x-admin-token': token } : {}),
+      },
+      body: JSON.stringify({ url: imageUrl }),
+    });
+  } catch {
+    // Ignore if backend is offline (static Netlify mode)
+  } finally {
+    window.dispatchEvent(new Event('oddissey-storage-updated'));
+  }
+}

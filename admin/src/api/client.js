@@ -393,11 +393,18 @@ export async function apiRequest(path, { method = 'GET', body } = {}) {
     return db.salon.gallery || [];
   }
 
-  if (pathname.startsWith('/api/salon/gallery/') && method === 'DELETE') {
+  if (pathname.startsWith('/api/salon/gallery/')) {
     const id = pathname.split('/').pop();
-    db.salon.gallery = (db.salon.gallery || []).filter((g) => g.id !== id);
-    writeDb(db);
-    return { ok: true };
+    if (method === 'PATCH') {
+      db.salon.gallery = (db.salon.gallery || []).map((g) => (g.id === id ? { ...g, ...body } : g));
+      writeDb(db);
+      return { ok: true };
+    }
+    if (method === 'DELETE') {
+      db.salon.gallery = (db.salon.gallery || []).filter((g) => g.id !== id);
+      writeDb(db);
+      return { ok: true };
+    }
   }
 
   // SALON
@@ -460,11 +467,18 @@ export async function apiRequest(path, { method = 'GET', body } = {}) {
     return db.salon.branches || [];
   }
 
-  if (pathname.startsWith('/api/salon/branches/') && method === 'DELETE') {
+  if (pathname.startsWith('/api/salon/branches/')) {
     const id = pathname.split('/').pop();
-    db.salon.branches = (db.salon.branches || []).filter((b) => b.id !== id);
-    writeDb(db);
-    return { ok: true };
+    if (method === 'PATCH') {
+      db.salon.branches = (db.salon.branches || []).map((b) => (b.id === id ? { ...b, ...body } : b));
+      writeDb(db);
+      return { ok: true };
+    }
+    if (method === 'DELETE') {
+      db.salon.branches = (db.salon.branches || []).filter((b) => b.id !== id);
+      writeDb(db);
+      return { ok: true };
+    }
   }
 
   // GOLD
@@ -513,11 +527,18 @@ export async function apiRequest(path, { method = 'GET', body } = {}) {
     return db.gold.branches;
   }
 
-  if (pathname.startsWith('/api/gold/branches/') && method === 'DELETE') {
+  if (pathname.startsWith('/api/gold/branches/')) {
     const id = pathname.split('/').pop();
-    db.gold.branches = db.gold.branches.filter((b) => b.id !== id);
-    writeDb(db);
-    return { ok: true };
+    if (method === 'PATCH') {
+      db.gold.branches = db.gold.branches.map((b) => (b.id === id ? { ...b, ...body } : b));
+      writeDb(db);
+      return { ok: true };
+    }
+    if (method === 'DELETE') {
+      db.gold.branches = db.gold.branches.filter((b) => b.id !== id);
+      writeDb(db);
+      return { ok: true };
+    }
   }
 
   // TECH
@@ -593,11 +614,18 @@ export async function apiRequest(path, { method = 'GET', body } = {}) {
     return db.tech.branches || [];
   }
 
-  if (pathname.startsWith('/api/tech/branches/') && method === 'DELETE') {
+  if (pathname.startsWith('/api/tech/branches/')) {
     const id = pathname.split('/').pop();
-    db.tech.branches = (db.tech.branches || []).filter((b) => b.id !== id);
-    writeDb(db);
-    return { ok: true };
+    if (method === 'PATCH') {
+      db.tech.branches = (db.tech.branches || []).map((b) => (b.id === id ? { ...b, ...body } : b));
+      writeDb(db);
+      return { ok: true };
+    }
+    if (method === 'DELETE') {
+      db.tech.branches = (db.tech.branches || []).filter((b) => b.id !== id);
+      writeDb(db);
+      return { ok: true };
+    }
   }
 
   return {};

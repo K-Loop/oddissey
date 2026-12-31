@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { FaImage, FaPlus, FaSearch, FaTrash, FaUpload, FaWhatsapp } from 'react-icons/fa';
+import { FaEdit, FaImage, FaPlus, FaSearch, FaTrash, FaUpload, FaWhatsapp } from 'react-icons/fa';
 import { apiRequest } from '../api/client';
-import { formatStorageSize, uploadAndCompressToWebp } from '../utils/imageUpload';
+import { deleteUploadedFileIfBackend, formatStorageSize, uploadAndCompressToWebp } from '../utils/imageUpload';
 import BranchManagerCard from './BranchManagerCard';
 
 const PRODUCT_CATS = ['All', 'AE Smart TVs', 'PC Cabinets', 'Speakers', 'Woofers', 'Electronic Items'];
@@ -15,6 +15,7 @@ export default function TechAdminTab({ token, onToast }) {
   const [pFilters, setPFilters] = useState({ q: '', category: 'All', inStock: 'All' });
   const [rFilters, setRFilters] = useState({ q: '', brand: 'All', status: 'All' });
   const [showAddProduct, setShowAddProduct] = useState(false);
+  const [editingProduct, setEditingProduct] = useState(null);
   const [newProduct, setNewProduct] = useState({
     name: '',
     sku: '',
@@ -111,13 +112,16 @@ export default function TechAdminTab({ token, onToast }) {
     }
   };
 
-  const updateImage = async (id, image) => {
+  const updateImage = async (id, image, prevImage) => {
     try {
       await apiRequest(`/api/tech/products/${id}`, {
         method: 'PATCH',
         body: { image },
         token,
       });
+      if (prevImage && prevImage !== image) {
+        await deleteUploadedFileIfBackend(prevImage, token);
+      }
       onToast('Product image updated');
       loadData();
     } catch (err) {
@@ -125,10 +129,39 @@ export default function TechAdminTab({ token, onToast }) {
     }
   };
 
-  const deleteProduct = async (id) => {
+  const handleSaveEditProduct = async (e) => {
+    e.preventDefault();
+    if (!editingProduct) return;
     try {
-      await apiRequest(`/api/tech/products/${id}`, { method: 'DELETE', token });
-      onToast('Product removed');
+      const original = products.find((p) => p.id === editingProduct.id);
+      await apiRequest(`/api/tech/products/${editingProduct.id}`, {
+        method: 'PATCH',
+        body: {
+          name: editingProduct.name,
+          sku: editingProduct.sku,
+          category: editingProduct.category,
+          spec: editingProduct.spec,
+          priceValue: Number(editingProduct.priceValue),
+          image: editingProduct.image,
+        },
+        token,
+      });
+      if (original?.image && original.image !== editingProduct.image) {
+        await deleteUploadedFileIfBackend(original.image, token);
+      }
+      setEditingProduct(null);
+      onToast('Product updated');
+      loadData();
+    } catch (err) {
+      onToast(err.message, true);
+    }
+  };
+
+  const deleteProduct = async (product) => {
+    try {
+      await apiRequest(`/api/tech/products/${product.id}`, { method: 'DELETE', token });
+      await deleteUploadedFileIfBackend(product.image, token);
+      onToast('Product and image removed from storage');
       loadData();
     } catch (err) {
       onToast(err.message, true);
@@ -330,7 +363,7 @@ export default function TechAdminTab({ token, onToast }) {
                               type="file"
                               accept="image/*"
                               className="hidden"
-                              onChange={(e) => handleImageFile(e.target.files?.[0], (url) => updateImage(p.id, url))}
+                              onChange={(e) => handleImageFile(e.target.files?.[0], (url) => updateImage(p.id, url, p.image))}
                             />
                           </label>
                         </div>
@@ -363,11 +396,20 @@ export default function TechAdminTab({ token, onToast }) {
                       {p.inStock ? 'In Stock' : 'Out of Stock'}
                     </button>
                   </td>
-                  <td className="py-3.5 text-right">
+                  <td className="py-3.5 text-right whitespace-nowrap space-x-2">
                     <button
                       type="button"
-                      onClick={() => deleteProduct(p.id)}
+                      onClick={() => setEditingProduct({ ...p })}
+                      className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#171717] border border-white/15 text-[#A7A9AC] hover:text-white cursor-pointer"
+                      title="Edit product"
+                    >
+                      <FaEdit className="w-3 h-3" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteProduct(p)}
                       className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#171717] border border-white/15 text-[#A7A9AC] hover:text-red-400 cursor-pointer"
+                      title="Delete product & free storage"
                     >
                       <FaTrash className="w-3 h-3" />
                     </button>
@@ -377,6 +419,75 @@ export default function TechAdminTab({ token, onToast }) {
             </tbody>
           </table>
         </div>
+
+        {editingProduct && (
+          <form onSubmit={handleSaveEditProduct} className="mt-5 p-4 rounded-xl bg-[#050505] border border-white/25 space-y-3 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-white uppercase tracking-wider">Edit Product: {editingProduct.name}</span>
+              <button type="button" onClick={() => setEditingProduct(null)} className="text-[#A7A9AC] hover:text-white cursor-pointer">
+                Cancel
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              <input
+                type="text"
+                required
+                value={editingProduct.name}
+                onChange={(e) => setEditingProduct({ ...editingProduct, name: e.target.value })}
+                className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
+              />
+              <input
+                type="text"
+                value={editingProduct.sku || ''}
+                onChange={(e) => setEditingProduct({ ...editingProduct, sku: e.target.value })}
+                className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
+              />
+              <select
+                value={editingProduct.category}
+                onChange={(e) => setEditingProduct({ ...editingProduct, category: e.target.value })}
+                className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
+              >
+                {PRODUCT_CATS.filter((c) => c !== 'All').map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+              <input
+                type="text"
+                required
+                value={editingProduct.spec}
+                onChange={(e) => setEditingProduct({ ...editingProduct, spec: e.target.value })}
+                className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
+              />
+              <input
+                type="number"
+                required
+                value={editingProduct.priceValue}
+                onChange={(e) => setEditingProduct({ ...editingProduct, priceValue: Number(e.target.value) })}
+                className="px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
+              />
+            </div>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+              <input
+                type="url"
+                placeholder="Image URL"
+                value={editingProduct.image || ''}
+                onChange={(e) => setEditingProduct({ ...editingProduct, image: e.target.value })}
+                className="flex-1 w-full px-3 py-2 rounded-lg bg-[#111111] border border-white/15 text-white"
+              />
+              <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#171717] border border-white/15 text-white hover:border-white/40 cursor-pointer shrink-0">
+                <FaUpload className="w-3 h-3" />
+                <span>Upload WebP</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => handleImageFile(e.target.files?.[0], (url) => setEditingProduct((prev) => ({ ...prev, image: url })))}
+                />
+              </label>
+              <button type="submit" className="px-5 py-2 rounded-lg bg-white text-[#050505] font-semibold cursor-pointer">
+                Save Changes
+              </button>
+            </div>
+          </form>
+        )}
       </div>
 
       {/* Laptop & TV Repair Tickets */}

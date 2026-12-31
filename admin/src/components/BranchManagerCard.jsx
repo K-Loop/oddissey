@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FaExternalLinkAlt, FaMapMarkerAlt, FaPlus, FaTrash } from 'react-icons/fa';
+import { FaEdit, FaExternalLinkAlt, FaMapMarkerAlt, FaPlus, FaTrash } from 'react-icons/fa';
 import { apiRequest } from '../api/client';
 import { getDirectMapUrl, getGoogleMapsEmbedUrl } from '../utils/mapUtils';
 
@@ -19,6 +19,23 @@ export default function BranchManagerCard({
     hours: 'Mon - Sun: 10:00 AM - 8:00 PM',
     mapUrl: '',
   });
+  const [editingBranch, setEditingBranch] = useState(null);
+
+  const handleSaveEdit = async (e) => {
+    e.preventDefault();
+    if (!editingBranch) return;
+    try {
+      await apiRequest(`/api/${division}/branches/${editingBranch.id}`, {
+        method: 'PATCH',
+        body: editingBranch,
+      });
+      setEditingBranch(null);
+      onToast('Branch updated');
+      onReload();
+    } catch (err) {
+      onToast(err.message, true);
+    }
+  };
 
   const handleAdd = async (e) => {
     e.preventDefault();
@@ -135,14 +152,24 @@ export default function BranchManagerCard({
                   </p>
                   <p className="text-[#E5E4E2] mt-1">{b.phone}</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(b.id)}
-                  className="text-[#A7A9AC] hover:text-red-400 cursor-pointer shrink-0"
-                  title="Remove branch"
-                >
-                  <FaTrash className="w-3.5 h-3.5" />
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setEditingBranch({ ...b })}
+                    className="text-[#A7A9AC] hover:text-white cursor-pointer"
+                    title="Edit branch"
+                  >
+                    <FaEdit className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(b.id)}
+                    className="text-[#A7A9AC] hover:text-red-400 cursor-pointer"
+                    title="Remove branch"
+                  >
+                    <FaTrash className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
               {embedUrl && (
                 <div className="border-t border-white/10">
@@ -168,6 +195,57 @@ export default function BranchManagerCard({
           );
         })}
       </div>
+
+      {editingBranch && (
+        <form onSubmit={handleSaveEdit} className="mt-5 p-4 rounded-xl bg-[#080808] border border-white/25 space-y-3 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="font-semibold text-white uppercase tracking-wider">Edit Branch: {editingBranch.name}</span>
+            <button type="button" onClick={() => setEditingBranch(null)} className="text-[#A7A9AC] hover:text-white cursor-pointer">
+              Cancel
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <input
+              type="text"
+              required
+              value={editingBranch.city}
+              onChange={(e) => setEditingBranch({ ...editingBranch, city: e.target.value })}
+              className="px-3 py-2 rounded-lg bg-[#111111] border border-white/12 text-white"
+            />
+            <input
+              type="text"
+              required
+              value={editingBranch.name}
+              onChange={(e) => setEditingBranch({ ...editingBranch, name: e.target.value })}
+              className="px-3 py-2 rounded-lg bg-[#111111] border border-white/12 text-white"
+            />
+            <input
+              type="text"
+              required
+              value={editingBranch.address}
+              onChange={(e) => setEditingBranch({ ...editingBranch, address: e.target.value })}
+              className="px-3 py-2 rounded-lg bg-[#111111] border border-white/12 text-white"
+            />
+            <input
+              type="tel"
+              required
+              value={editingBranch.phone}
+              onChange={(e) => setEditingBranch({ ...editingBranch, phone: e.target.value })}
+              className="px-3 py-2 rounded-lg bg-[#111111] border border-white/12 text-white"
+            />
+            <input
+              type="text"
+              placeholder="Google Maps Link or Lat,Lng"
+              value={editingBranch.mapUrl || ''}
+              onChange={(e) => setEditingBranch({ ...editingBranch, mapUrl: e.target.value })}
+              className="px-3 py-2 rounded-lg bg-[#111111] border border-white/12 text-white"
+            />
+            <button type="submit" className="px-4 py-2 rounded-lg bg-white text-[#050505] font-semibold cursor-pointer">
+              Save Branch
+            </button>
+          </div>
+        </form>
+      )}
     </div>
   );
 }

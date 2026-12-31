@@ -2,8 +2,8 @@ import cors from 'cors';
 import express from 'express';
 import multer from 'multer';
 import sharp from 'sharp';
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -61,6 +61,33 @@ function getStorageStats() {
     usedPercent,
     fileCount,
   };
+}
+
+/**
+ * Physically removes an uploaded image file from backend/uploads/
+ * when deleted or replaced, freeing disk space toward the 3 GB limit.
+ */
+function deletePhysicalUploadIfLocal(imageUrl) {
+  if (!imageUrl || typeof imageUrl !== 'string') return false;
+  let pathname = imageUrl.trim();
+  try {
+    if (pathname.startsWith('http://') || pathname.startsWith('https://')) {
+      pathname = new URL(pathname).pathname;
+    }
+  } catch {
+    return false;
+  }
+  if (!pathname.startsWith('/uploads/')) return false;
+  const safeName = basename(pathname);
+  if (!safeName) return false;
+  const target = resolve(UPLOADS_DIR, safeName);
+  if (!target.startsWith(UPLOADS_DIR) || !existsSync(target)) return false;
+  try {
+    unlinkSync(target);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -179,6 +206,11 @@ app.post('/api/upload', requireAdmin, upload.single('image'), async (req, res) =
   }
 });
 
+app.delete('/api/upload', requireAdmin, (req, res) => {
+  const removed = deletePhysicalUploadIfLocal(req.body?.url);
+  res.json({ ok: true, removed, storage: getStorageStats() });
+});
+
 // Admin Auth
 app.post('/api/auth/login', (req, res) => {
   const { passcode } = req.body || {};
@@ -259,11 +291,26 @@ app.post('/api/salon/gallery', requireAdmin, (req, res) => {
   res.status(201).json(item);
 });
 
+app.patch('/api/salon/gallery/:id', requireAdmin, (req, res) => {
+  const db = readDb();
+  const idx = (db.salon.gallery || []).findIndex((g) => g.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Gallery item not found' });
+  const prevImage = db.salon.gallery[idx].image;
+  if (req.body.image && req.body.image !== prevImage) {
+    deletePhysicalUploadIfLocal(prevImage);
+  }
+  db.salon.gallery[idx] = { ...db.salon.gallery[idx], ...req.body };
+  writeDb(db);
+  return res.json({ ...db.salon.gallery[idx], storage: getStorageStats() });
+});
+
 app.delete('/api/salon/gallery/:id', requireAdmin, (req, res) => {
   const db = readDb();
+  const target = (db.salon.gallery || []).find((g) => g.id === req.params.id);
+  if (target?.image) deletePhysicalUploadIfLocal(target.image);
   db.salon.gallery = (db.salon.gallery || []).filter((g) => g.id !== req.params.id);
   writeDb(db);
-  res.json({ ok: true });
+  res.json({ ok: true, storage: getStorageStats() });
 });
 
 app.get('/api/salon/branches', (_req, res) => {
@@ -277,6 +324,15 @@ app.post('/api/salon/branches', requireAdmin, (req, res) => {
   db.salon.branches = [...(db.salon.branches || []), branch];
   writeDb(db);
   res.status(201).json(branch);
+});
+
+app.patch('/api/salon/branches/:id', requireAdmin, (req, res) => {
+  const db = readDb();
+  const idx = (db.salon.branches || []).findIndex((b) => b.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Branch not found' });
+  db.salon.branches[idx] = { ...db.salon.branches[idx], ...req.body };
+  writeDb(db);
+  return res.json(db.salon.branches[idx]);
 });
 
 app.delete('/api/salon/branches/:id', requireAdmin, (req, res) => {
@@ -372,6 +428,15 @@ app.post('/api/gold/branches', requireAdmin, (req, res) => {
   res.status(201).json(branch);
 });
 
+app.patch('/api/gold/branches/:id', requireAdmin, (req, res) => {
+  const db = readDb();
+  const idx = (db.gold.branches || []).findIndex((b) => b.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Branch not found' });
+  db.gold.branches[idx] = { ...db.gold.branches[idx], ...req.body };
+  writeDb(db);
+  return res.json(db.gold.branches[idx]);
+});
+
 app.delete('/api/gold/branches/:id', requireAdmin, (req, res) => {
   const db = readDb();
   db.gold.branches = db.gold.branches.filter((b) => b.id !== req.params.id);
@@ -415,20 +480,26 @@ app.patch('/api/tech/products/:id', requireAdmin, (req, res) => {
   const db = readDb();
   const idx = db.tech.products.findIndex((p) => p.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: 'Product not found' });
+  const prevImage = db.tech.products[idx].image;
+  if (req.body.image && req.body.image !== prevImage) {
+    deletePhysicalUploadIfLocal(prevImage);
+  }
   db.tech.products[idx] = {
     ...db.tech.products[idx],
     ...req.body,
     priceValue: req.body.priceValue !== undefined ? Number(req.body.priceValue) : db.tech.products[idx].priceValue,
   };
   writeDb(db);
-  return res.json(db.tech.products[idx]);
+  return res.json({ ...db.tech.products[idx], storage: getStorageStats() });
 });
 
 app.delete('/api/tech/products/:id', requireAdmin, (req, res) => {
   const db = readDb();
+  const target = db.tech.products.find((p) => p.id === req.params.id);
+  if (target?.image) deletePhysicalUploadIfLocal(target.image);
   db.tech.products = db.tech.products.filter((p) => p.id !== req.params.id);
   writeDb(db);
-  res.json({ ok: true });
+  res.json({ ok: true, storage: getStorageStats() });
 });
 
 app.get('/api/tech/repairs', (req, res) => {
@@ -488,6 +559,15 @@ app.post('/api/tech/branches', requireAdmin, (req, res) => {
   db.tech.branches = [...(db.tech.branches || []), branch];
   writeDb(db);
   res.status(201).json(branch);
+});
+
+app.patch('/api/tech/branches/:id', requireAdmin, (req, res) => {
+  const db = readDb();
+  const idx = (db.tech.branches || []).findIndex((b) => b.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Branch not found' });
+  db.tech.branches[idx] = { ...db.tech.branches[idx], ...req.body };
+  writeDb(db);
+  return res.json(db.tech.branches[idx]);
 });
 
 app.delete('/api/tech/branches/:id', requireAdmin, (req, res) => {
