@@ -64,7 +64,6 @@ export default function CinematicIntro({ theme = 'intro', onComplete, onSkip }) 
         // Gentle opacity-only sequence for PCs with OS reduced-motion enabled
         const rTl = gsap.timeline({ onComplete: triggerCompleteOnce });
         rTl
-          .fromTo(progressLineRef.current, { scaleX: 0 }, { scaleX: 1, duration: 4.8, ease: 'none' }, 0)
           .to(ambientGlowRef.current, { opacity: 0.7, duration: 0.9 }, 0.1)
           .to([badgeRef.current, logoImgRef.current], { opacity: 1, scale: 1, duration: 0.9 }, 0.6)
           .to(horizontalLineRef.current, { opacity: 1, scaleX: 1, duration: 0.8 }, 1.4)
@@ -93,14 +92,6 @@ export default function CinematicIntro({ theme = 'intro', onComplete, onSkip }) 
       const tl = gsap.timeline({
         onComplete: triggerCompleteOnce,
       });
-
-      // Continuous subtle progress hairline across 8.0s
-      tl.fromTo(
-        progressLineRef.current,
-        { scaleX: 0 },
-        { scaleX: 1, duration: 7.8, ease: 'none' },
-        0
-      );
 
       // STAGE 01 (0.0s - 1.5s): Pure darkness -> slow warm golden ambient glow
       tl.call(() => setStageLabel('01'), null, 0).fromTo(
@@ -329,20 +320,7 @@ export default function CinematicIntro({ theme = 'intro', onComplete, onSkip }) 
       </div>
 
       {/* Bottom Interface Details */}
-      <div className="fixed bottom-6 inset-x-6 sm:inset-x-10 z-20 flex items-center justify-between gap-4">
-        {/* Bottom-Left: 01 / 04 Progress Indicator & Thin Golden Progress Line */}
-        <div className="flex items-center gap-3">
-          <span className="text-[10px] sm:text-[11px] font-mono tracking-[0.22em] text-[#A89A78]">
-            {stageLabel} / 04
-          </span>
-          <div className="w-24 sm:w-36 h-px bg-white/10 overflow-hidden">
-            <div
-              ref={progressLineRef}
-              className="h-full origin-left bg-[#C9A44C]"
-            />
-          </div>
-        </div>
-
+      <div className="fixed bottom-6 inset-x-6 sm:inset-x-10 z-20 flex items-center justify-end gap-4">
         {/* Bottom-Right: Minimal Outlined Pill Skip Button */}
         <button
           type="button"
