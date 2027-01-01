@@ -364,6 +364,44 @@ async function fetchLiveGoldRates(force = false) {
     return goldRateCache.data;
   }
 
+  const lastUpdated = new Date().toLocaleString('en-IN', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Asia/Kolkata',
+  });
+
+  // Primary: Live Chennai retail bullion & jewellery rates (24K, 22K, 18K INR/gm)
+  try {
+    const grRes = await fetch('https://www.goodreturns.in/gold-rates/chennai.html', {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (grRes.ok) {
+      const html = await grRes.text();
+      const parseNum = (m) => (m ? Number(m[1].replace(/,/g, '')) : 0);
+      const m24 = html.match(/(?:&#x20b9;|₹)\s*([\d,]+)<\/strong>\s*per gram for 24 karat/i);
+      const m22 = html.match(/(?:&#x20b9;|₹)\s*([\d,]+)<\/strong>\s*per gram for 22 karat/i);
+      const m18 = html.match(/(?:&#x20b9;|₹)\s*([\d,]+)<\/strong>\s*per gram for 18 karat/i);
+      const r24 = parseNum(m24);
+      const r22 = parseNum(m22);
+      const r18 = parseNum(m18);
+      if (r24 > 1000 && r22 > 1000 && r18 > 1000) {
+        const payload = {
+          rate24k: r24,
+          rate22k: r22,
+          rate18k: r18,
+          lastUpdated: `${lastUpdated} IST`,
+          source: 'Live Chennai Market (INR/gm)',
+        };
+        goldRateCache = { fetchedAt: now, data: payload };
+        return payload;
+      }
+    }
+  } catch {
+    // Fall through to international spot + Indian parity fallback
+  }
+
+  // Secondary fallback: XAU/USD + USD/INR with Indian duty/GST parity
   const [xauRes, fxRes] = await Promise.all([
     fetch('https://api.gold-api.com/price/XAU', { signal: AbortSignal.timeout(5000) }),
     fetch('https://open.er-api.com/v6/latest/USD', { signal: AbortSignal.timeout(5000) }),
@@ -379,14 +417,9 @@ async function fetchLiveGoldRates(force = false) {
     throw new Error('Invalid bullion/FX payload');
   }
 
-  const rate24k = Math.round((xauUsd * usdInr) / 31.1034768);
+  const rate24k = Math.round(((xauUsd * usdInr) / 31.1034768) * 1.1685);
   const rate22k = Math.round(rate24k * (22 / 24));
   const rate18k = Math.round(rate24k * (18 / 24));
-  const lastUpdated = new Date().toLocaleString('en-IN', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'Asia/Kolkata',
-  });
 
   const payload = {
     rate24k,
@@ -395,7 +428,7 @@ async function fetchLiveGoldRates(force = false) {
     xauUsd: Number(xauUsd.toFixed(2)),
     usdInr: Number(usdInr.toFixed(2)),
     lastUpdated: `${lastUpdated} IST`,
-    source: 'Live Spot (XAU/USD + FX)',
+    source: 'Live India Market Estimate (XAU/USD + FX)',
   };
 
   goldRateCache = { fetchedAt: now, data: payload };
