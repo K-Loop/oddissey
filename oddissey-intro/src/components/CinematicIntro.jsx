@@ -61,15 +61,14 @@ export default function CinematicIntro({ theme = 'intro', onComplete, onSkip }) 
 
     const ctx = gsap.context(() => {
       if (prefersReduced) {
-        // Gentle opacity-only sequence for PCs with OS reduced-motion enabled
         const rTl = gsap.timeline({ onComplete: triggerCompleteOnce });
         rTl
-          .to(ambientGlowRef.current, { opacity: 0.7, duration: 0.9 }, 0.1)
-          .to([badgeRef.current, logoImgRef.current], { opacity: 1, scale: 1, duration: 0.9 }, 0.6)
-          .to(horizontalLineRef.current, { opacity: 1, scaleX: 1, duration: 0.8 }, 1.4)
-          .to(letters, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.8, stagger: 0.04 }, 2.0)
-          .to([taglineDividerRef.current, taglineRef.current], { opacity: 1, scaleX: 1, y: 0, duration: 0.7 }, 2.9)
-          .to(stageGroupRef.current, { opacity: 0, duration: 0.6 }, 4.3);
+          .to(ambientGlowRef.current, { opacity: 0.7, duration: 0.4 }, 0.05)
+          .to([badgeRef.current, logoImgRef.current], { opacity: 1, scale: 1, duration: 0.45 }, 0.25)
+          .to(horizontalLineRef.current, { opacity: 1, scaleX: 1, duration: 0.4 }, 0.65)
+          .to(letters, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.45, stagger: 0.025 }, 0.95)
+          .to([taglineDividerRef.current, taglineRef.current], { opacity: 1, scaleX: 1, y: 0, duration: 0.4 }, 1.35)
+          .to(stageGroupRef.current, { opacity: 0, duration: 0.35 }, 1.85);
         return;
       }
 
@@ -93,97 +92,92 @@ export default function CinematicIntro({ theme = 'intro', onComplete, onSkip }) 
         onComplete: triggerCompleteOnce,
       });
 
-      // STAGE 01 (0.0s - 1.5s): Pure darkness -> slow warm golden ambient glow
+      // STAGE 01 (0.0s - 0.5s): Pure darkness -> slow warm golden ambient glow
       tl.call(() => setStageLabel('01'), null, 0).fromTo(
         ambientGlowRef.current,
         { opacity: 0, scale: 0.75 },
-        { opacity: 0.65, scale: 1, duration: 1.5, ease: 'power1.inOut' },
-        0.1
+        { opacity: 0.65, scale: 1, duration: 0.5, ease: 'power1.inOut' },
+        0.05
       );
 
-      // STAGE 02 (1.5s - 3.0s): Circular black badge (0.75 -> 1) + SVG gold stroke drawing + official icon + light sweep
-      tl.call(() => setStageLabel('02'), null, 1.5)
+      // STAGE 02 (0.45s - 1.25s): Circular black badge + SVG gold stroke + official icon + light sweep
+      tl.call(() => setStageLabel('02'), null, 0.45)
         .fromTo(
           badgeRef.current,
           { opacity: 0, scale: 0.75 },
-          { opacity: 1, scale: 1, duration: 0.9, ease: 'power3.out' },
-          1.5
+          { opacity: 1, scale: 1, duration: 0.45, ease: 'power3.out' },
+          0.45
         )
         .to(
           circleEl,
-          { strokeDashoffset: 0, duration: 0.95, ease: 'power2.inOut' },
-          1.65
-        )
-        .to(
-          spiralEl,
-          { strokeDashoffset: 0, duration: 1.05, ease: 'power2.inOut' },
-          1.8
+          { strokeDashoffset: 0, duration: 0.5, ease: 'power2.inOut' },
+          0.5
         )
         .fromTo(
           logoImgRef.current,
           { opacity: 0 },
-          { opacity: 1, duration: 0.65, ease: 'power2.out' },
-          2.25
+          { opacity: 1, duration: 0.35, ease: 'power2.out' },
+          0.75
         )
         .fromTo(
           sweepRef.current,
           { xPercent: -160, opacity: 0 },
-          { xPercent: 220, opacity: 0.7, duration: 0.95, ease: 'power2.inOut' },
-          2.35
+          { xPercent: 220, opacity: 0.7, duration: 0.5, ease: 'power2.inOut' },
+          0.8
         );
 
-      // STAGE 03 (3.0s - 4.0s): Cinematic horizontal golden light line from center behind icon
-      tl.call(() => setStageLabel('03'), null, 3.0)
+      // STAGE 03 (1.15s - 1.65s): Horizontal golden light line
+      tl.call(() => setStageLabel('03'), null, 1.15)
         .fromTo(
           horizontalLineRef.current,
           { scaleX: 0, opacity: 0 },
-          { scaleX: 1, opacity: 1, duration: 0.95, ease: 'power3.inOut' },
-          3.05
+          { scaleX: 1, opacity: 1, duration: 0.45, ease: 'power3.inOut' },
+          1.15
         )
         .fromTo(
           lineHighlightRef.current,
           { xPercent: -120, opacity: 0 },
-          { xPercent: 120, opacity: 0.95, duration: 0.95, ease: 'power2.inOut' },
-          3.1
+          { xPercent: 120, opacity: 0.95, duration: 0.5, ease: 'power2.inOut' },
+          1.2
         );
 
-      // STAGE 04 (4.0s - 5.5s): ODDISSEY serif character-by-character blur-to-sharp reveal
-      tl.call(() => setStageLabel('04'), null, 4.0).fromTo(
+      // STAGE 04 (1.55s - 2.2s): ODDISSEY serif character-by-character reveal
+      tl.call(() => setStageLabel('04'), null, 1.55).fromTo(
         letters,
         { opacity: 0, y: 14, filter: 'blur(8px)' },
         {
           opacity: 1,
           y: 0,
           filter: 'blur(0px)',
-          duration: 0.85,
-          stagger: 0.075,
+          duration: 0.45,
+          stagger: 0.04,
           ease: 'power3.out',
         },
-        4.0
+        1.55
       );
 
-      // STAGE 05 (5.5s - 6.5s): Thin gold divider + BEYOND THE ORDINARY. tagline
+      // STAGE 05 (2.05s - 2.55s): Thin gold divider + tagline
       tl.fromTo(
         taglineDividerRef.current,
         { scaleX: 0, opacity: 0 },
-        { scaleX: 1, opacity: 1, duration: 0.65, ease: 'power2.out' },
-        5.45
+        { scaleX: 1, opacity: 1, duration: 0.35, ease: 'power2.out' },
+        2.05
       ).fromTo(
         taglineRef.current,
         { opacity: 0, y: 10 },
-        { opacity: 1, y: 0, duration: 0.85, ease: 'power3.out' },
-        5.65
+        { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' },
+        2.15
       );
 
-      // STAGE 06 (6.5s - 8.0s): Subtle breathing atmospheric glow + graceful fade to main website
+      // STAGE 06 (2.55s - 3.2s): Graceful fade to main website
       tl.to(
         ambientGlowRef.current,
-        { opacity: 0.9, scale: 1.08, duration: 0.9, ease: 'sine.inOut' },
-        6.5
+        { opacity: 0.9, scale: 1.08, duration: 0.45, ease: 'sine.inOut' },
+        2.55
       ).to(
         stageGroupRef.current,
-        { opacity: 0, duration: 0.65, ease: 'power2.inOut' },
-        7.35
+        { opacity: 0, duration: 0.35, ease: 'power2.inOut' },
+        2.85
       );
     }, containerRef);
 

@@ -243,7 +243,7 @@ export default function MainExperience({ onReplayIntro }) {
     const targetUrl = div.getUrl();
     setTimeout(() => {
       window.location.href = targetUrl;
-    }, 950);
+    }, 300);
   };
 
   return (

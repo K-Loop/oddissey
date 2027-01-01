@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import Lenis from 'lenis';
 import RouteTransitionLoader from './components/RouteTransitionLoader';
+import { STORE_PRODUCTS } from './data/techData';
 import ScrollProgressBar from './components/ScrollProgressBar';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -17,9 +18,22 @@ import EcommercePage from './components/EcommercePage';
 import ProductDetailPage from './components/ProductDetailPage';
 import ServicePage from './components/ServicePage';
 
+function parseHashState() {
+  if (typeof window === 'undefined') return { page: 'home', product: null };
+  const h = window.location.hash || '';
+  if (h === '#store') return { page: 'store', product: null };
+  if (h === '#service') return { page: 'service', product: null };
+  if (h.startsWith('#product=')) {
+    const id = decodeURIComponent(h.slice('#product='.length));
+    const found = STORE_PRODUCTS.find((p) => p.id === id) || null;
+    if (found) return { page: 'product', product: found };
+  }
+  return { page: 'home', product: null };
+}
+
 export default function App() {
-  const [activePage, setActivePage] = useState('home'); // 'home' | 'store' | 'service' | 'product'
-  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [activePage, setActivePage] = useState(() => parseHashState().page); // 'home' | 'store' | 'service' | 'product'
+  const [selectedProduct, setSelectedProduct] = useState(() => parseHashState().product);
   const [repairOpen, setRepairOpen] = useState(false);
   const [repairService, setRepairService] = useState('');
   const [initialRepairIssue, setInitialRepairIssue] = useState('');
@@ -46,6 +60,20 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const onPopState = () => {
+      const next = parseHashState();
+      setActivePage(next.page);
+      setSelectedProduct(next.product);
+      if (next.page === 'home' && window.location.hash && window.location.hash !== '#home') {
+        const target = document.getElementById(window.location.hash.slice(1));
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const replayIntro = useCallback(() => {
     window.location.href = '/';
   }, []);
@@ -57,21 +85,37 @@ export default function App() {
 
   const openProductPage = (product) => {
     setSelectedProduct(product);
-    navigatePage('product');
+    navigatePage('product', null, product);
   };
 
-  const navigatePage = (nextPage, scrollTargetId = null) => {
-    if (nextPage === activePage && !scrollTargetId) return;
+  const navigatePage = (nextPage, scrollTargetId = null, productOverride = null) => {
+    const prod = productOverride || selectedProduct;
+    if (nextPage === activePage && !scrollTargetId && nextPage !== 'product') return;
     if (nextPage === activePage && scrollTargetId) {
+      window.history.pushState({ page: 'home', section: scrollTargetId }, '', `#${scrollTargetId}`);
       const el = document.getElementById(scrollTargetId);
       if (el) el.scrollIntoView({ behavior: 'smooth' });
       return;
     }
+
+    const nextHash =
+      nextPage === 'store'
+        ? '#store'
+        : nextPage === 'service'
+        ? '#service'
+        : nextPage === 'product' && prod?.id
+        ? `#product=${encodeURIComponent(prod.id)}`
+        : scrollTargetId
+        ? `#${scrollTargetId}`
+        : '#home';
+
+    window.history.pushState({ page: nextPage, productId: prod?.id || null }, '', nextHash);
+
     const labels = {
       home: 'Oddissey Home',
       store: 'Electronics Store',
       service: 'Laptop & TV Service Lab',
-      product: selectedProduct?.name || 'Product Details',
+      product: prod?.name || 'Product Details',
     };
     setRouteTarget(labels[nextPage]);
     setTimeout(() => {
@@ -84,8 +128,8 @@ export default function App() {
         } else {
           window.scrollTo({ top: 0, behavior: 'auto' });
         }
-      }, 60);
-    }, 450);
+      }, 40);
+    }, 180);
   };
 
   const jumpToSection = (sectionId) => {
@@ -96,7 +140,7 @@ export default function App() {
     setRouteTarget(`Oddissey ${label}`);
     setTimeout(() => {
       window.location.href = url;
-    }, 900);
+    }, 300);
   };
 
   const addToBag = (product) => {

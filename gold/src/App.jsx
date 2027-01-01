@@ -60,7 +60,7 @@ export default function App() {
     setRouteTarget(label);
     setTimeout(() => {
       window.location.href = url;
-    }, 900);
+    }, 300);
   };
 
   return (
