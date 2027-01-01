@@ -32,7 +32,7 @@ export default function Footer({ onReplayIntro, onNavigateDivision }) {
               International-grade precious metals exchange offering XRF-certified purity testing and instant payouts.
             </p>
             <a
-              href="https://wa.me/919876543210?text=Hello%20Oddissey%20Gold%20Exchange%2C%20I%20would%20like%20a%20gold%20valuation."
+              href="https://wa.me/917810002531?text=Hello%20Oddissey%20Gold%20Exchange%2C%20I%20would%20like%20a%20gold%20valuation."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111111] border border-[#D4AF37]/40 text-xs uppercase tracking-wider text-[#E5C46B] hover:bg-[#D4AF37] hover:text-[#050505] transition-all duration-300"
@@ -68,19 +68,19 @@ export default function Footer({ onReplayIntro, onNavigateDivision }) {
             </h3>
             <div className="flex items-center gap-2.5 text-sm text-[#B8B8B8]">
               <HiPhone className="w-4 h-4 text-[#D4AF37] shrink-0" />
-              <a href="tel:+919876543210" className="hover:text-[#E5C46B] transition-colors">
-                +91 98765 43210
+              <a href="tel:+917810002531" className="hover:text-[#E5C46B] transition-colors">
+                +91 78100 02531
               </a>
             </div>
             <div className="flex items-center gap-2.5 text-sm text-[#B8B8B8]">
               <HiMail className="w-4 h-4 text-[#D4AF37] shrink-0" />
-              <a href="mailto:hello@oddisseygold.in" className="hover:text-[#E5C46B] transition-colors">
-                hello@oddisseygold.in
+              <a href="mailto:info@oddisey.in" className="hover:text-[#E5C46B] transition-colors">
+                info@oddisey.in
               </a>
             </div>
             <div className="flex items-start gap-2.5 text-sm text-[#B8B8B8]">
               <HiLocationMarker className="w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5" />
-              <span>BKC Flagship Lounge, Mumbai (Placeholder)</span>
+              <span>No. 38, 1st Floor, Burkit Road, T. Nagar, Chennai - 17</span>
             </div>
           </div>
 

@@ -4,7 +4,7 @@ import { FaShoppingBag, FaWhatsapp } from 'react-icons/fa';
 import { HiMenuAlt3, HiX } from 'react-icons/hi';
 import AnimatedOddisseyLogo from './AnimatedOddisseyLogo';
 
-export const WHATSAPP_NUMBER = '919876543210';
+export const WHATSAPP_NUMBER = '917810002531';
 
 export function buildWhatsAppUrl(message) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
