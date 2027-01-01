@@ -1,12 +1,12 @@
 import React from 'react';
-import { FaInstagram, FaWhatsapp, FaYoutube } from 'react-icons/fa';
+import { FaInstagram, FaWhatsapp } from 'react-icons/fa';
 import { TechAlckLogo, buildWhatsAppUrl } from './Navbar';
 import DivisionSwitcher from './DivisionSwitcher';
 
 const FOOTER_LINKS = [
   { label: 'Home', href: '#home' },
   { label: 'Electronics', href: '#electronics' },
-  { label: 'Laptop Repair', href: '#repair' },
+  { label: 'Laptop & TV Repair', href: '#repair' },
   { label: 'Why Us', href: '#about' },
   { label: 'Reviews', href: '#testimonials' },
   { label: 'FAQ', href: '#faq' },
@@ -20,7 +20,7 @@ export default function Footer({ onBookRepair, onReplayIntro, onNavigateDivision
           <div>
             <TechAlckLogo size="lg" variant="footer" />
             <p className="text-xs text-[#A7A9AC] mt-1.5">
-              Electronics Retail &amp; Certified Laptop Repair
+              Electronics Retail &amp; Certified Laptop &amp; TV Repair
             </p>
           </div>
 
@@ -47,22 +47,13 @@ export default function Footer({ onBookRepair, onReplayIntro, onNavigateDivision
               <FaWhatsapp className="w-4 h-4" />
             </a>
             <a
-              href="https://instagram.com"
+              href="https://www.instagram.com/oddisseytech?lqvp=MXBlcmNoZ2Rtajl4dw=="
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"
               className="w-8 h-8 rounded-lg bg-[#111111] border border-white/15 flex items-center justify-center text-[#B8B8B8] hover:text-[#050505] hover:bg-white transition-colors"
             >
               <FaInstagram className="w-4 h-4" />
-            </a>
-            <a
-              href="https://youtube.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="YouTube"
-              className="w-8 h-8 rounded-lg bg-[#111111] border border-white/15 flex items-center justify-center text-[#B8B8B8] hover:text-[#050505] hover:bg-white transition-colors"
-            >
-              <FaYoutube className="w-4 h-4" />
             </a>
           </div>
         </div>

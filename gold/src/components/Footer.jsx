@@ -1,5 +1,5 @@
 import React from 'react';
-import { FaFacebookF, FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube } from 'react-icons/fa';
+import { FaWhatsapp } from 'react-icons/fa';
 import { HiLocationMarker, HiMail, HiPhone } from 'react-icons/hi';
 import { AuricLogo } from './Navbar';
 import DivisionSwitcher from './DivisionSwitcher';
@@ -11,13 +11,6 @@ const QUICK_LINKS = [
   { label: 'Gold Rates', href: '#rates' },
   { label: 'Reviews', href: '#reviews' },
   { label: 'FAQ', href: '#faq' },
-];
-
-const SOCIALS = [
-  { name: 'Facebook', href: 'https://facebook.com', icon: FaFacebookF },
-  { name: 'Instagram', href: 'https://instagram.com', icon: FaInstagram },
-  { name: 'YouTube', href: 'https://youtube.com', icon: FaYoutube },
-  { name: 'LinkedIn', href: 'https://linkedin.com', icon: FaLinkedinIn },
 ];
 
 export default function Footer({ onReplayIntro, onNavigateDivision }) {
@@ -84,24 +77,22 @@ export default function Footer({ onReplayIntro, onNavigateDivision }) {
             </div>
           </div>
 
-          {/* Social Links */}
+          {/* Social Links — WhatsApp Only */}
           <div className="md:col-span-2">
             <h3 className="text-xs uppercase tracking-[0.24em] text-[#D4AF37] font-medium mb-4">
               Connect
             </h3>
             <div className="flex items-center gap-2.5">
-              {SOCIALS.map(({ name, href, icon: Icon }) => (
-                <a
-                  key={name}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={name}
-                  className="w-9 h-9 rounded-full bg-[#111111] border border-[#C0C0C0]/25 flex items-center justify-center text-[#B8B8B8] hover:text-[#050505] hover:bg-[#D4AF37] hover:border-[#D4AF37] transition-all duration-300"
-                >
-                  <Icon className="w-4 h-4" />
-                </a>
-              ))}
+              <a
+                href="https://wa.me/917810002531?text=Hello%20Oddissey%20Gold%20Exchange%2C%20I%20would%20like%20a%20gold%20valuation."
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#111111] border border-[#D4AF37]/40 text-xs text-[#E5C46B] hover:text-[#050505] hover:bg-[#D4AF37] hover:border-[#D4AF37] transition-all duration-300"
+              >
+                <FaWhatsapp className="w-4 h-4" />
+                <span>WhatsApp</span>
+              </a>
             </div>
           </div>
         </div>

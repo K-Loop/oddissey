@@ -21,30 +21,15 @@ function InstagramIcon({ className }) {
   );
 }
 
-function FacebookIcon({ className }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className}>
-      <path d="M15 3h-3a4 4 0 0 0-4 4v3H5v4h3v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h2V3z" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function YouTubeIcon({ className }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className}>
-      <rect x="2.5" y="5.5" width="19" height="13" rx="4" />
-      <path d="M10 9.5l5 2.5-5 2.5V9.5z" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
 const SOCIALS = [
-  { name: 'Instagram', href: 'https://instagram.com', icon: InstagramIcon },
-  { name: 'Facebook', href: 'https://facebook.com', icon: FacebookIcon },
-  { name: 'YouTube', href: 'https://youtube.com', icon: YouTubeIcon },
+  {
+    name: 'Instagram',
+    href: 'https://www.instagram.com/oddisseysalon?fqnt=MXEyYm1pZTZqZnZnZA==',
+    icon: InstagramIcon,
+  },
   {
     name: 'WhatsApp',
-    href: 'https://wa.me/15550192834',
+    href: 'https://wa.me/917810002531',
     icon: MessageCircle,
   },
 ];
@@ -89,12 +74,12 @@ export default function Footer({ onReplayIntro, onNavigateDivision }) {
             </h3>
             <div className="flex items-start gap-2.5 text-sm text-[#B8B2A6]">
               <MapPin className="w-4 h-4 text-[#D4A017] shrink-0 mt-0.5" />
-              <span>428 Atelier Avenue, Mayfair District</span>
+              <span>Ashok Nagar, Mandaveli &amp; West Mambalam, Chennai</span>
             </div>
             <div className="flex items-center gap-2.5 text-sm text-[#B8B2A6]">
               <Phone className="w-4 h-4 text-[#D4A017] shrink-0" />
-              <a href="tel:+15550192834" className="hover:text-[#F5D477] transition-colors">
-                +1 (555) 019-2834
+              <a href="tel:+917810002531" className="hover:text-[#F5D477] transition-colors">
+                +91 78100 02531
               </a>
             </div>
             <div className="flex items-center gap-2.5 text-sm text-[#B8B2A6]">
