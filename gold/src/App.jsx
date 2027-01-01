@@ -34,8 +34,14 @@ export default function App() {
     };
     rafId = requestAnimationFrame(raf);
 
+    const clearLoader = () => setRouteTarget(null);
+    window.addEventListener('pageshow', clearLoader);
+    window.addEventListener('pagehide', clearLoader);
+
     return () => {
       cancelAnimationFrame(rafId);
+      window.removeEventListener('pageshow', clearLoader);
+      window.removeEventListener('pagehide', clearLoader);
       lenis.destroy();
     };
   }, []);

@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import RouteTransitionLoader from './components/RouteTransitionLoader';
 import ScrollProgressBar from './components/ScrollProgressBar';
 import Navbar from './components/Navbar';
@@ -17,6 +17,16 @@ export default function App() {
   const [bookingOpen, setBookingOpen] = useState(false);
   const [selectedService, setSelectedService] = useState('');
   const [routeTarget, setRouteTarget] = useState(null);
+
+  useEffect(() => {
+    const clearLoader = () => setRouteTarget(null);
+    window.addEventListener('pageshow', clearLoader);
+    window.addEventListener('pagehide', clearLoader);
+    return () => {
+      window.removeEventListener('pageshow', clearLoader);
+      window.removeEventListener('pagehide', clearLoader);
+    };
+  }, []);
 
   const replayIntro = useCallback(() => {
     window.location.href = '/';

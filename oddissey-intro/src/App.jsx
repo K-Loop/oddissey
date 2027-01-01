@@ -6,11 +6,21 @@ import MainExperience from './components/MainExperience';
 export default function App() {
   const [showIntro, setShowIntro] = useState(() => {
     const params = new URLSearchParams(window.location.search);
-    return params.get('skip') !== '1';
+    if (params.get('skip') === '1') return false;
+    try {
+      return sessionStorage.getItem('oddissey_intro_seen') !== '1';
+    } catch {
+      return true;
+    }
   });
   const [introKey, setIntroKey] = useState(0);
 
   const finishIntro = useCallback(() => {
+    try {
+      sessionStorage.setItem('oddissey_intro_seen', '1');
+    } catch {
+      // Ignore
+    }
     setShowIntro(false);
   }, []);
 
