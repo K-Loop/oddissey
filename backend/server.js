@@ -355,9 +355,64 @@ app.delete('/api/salon/branches/:id', requireAdmin, (req, res) => {
 });
 
 /* ==================== GOLD ROUTES ==================== */
-app.get('/api/gold/rates', (_req, res) => {
+const GOLD_CACHE_MS = 5 * 60 * 1000; // 5-minute cache
+let goldRateCache = { fetchedAt: 0, data: null };
+
+async function fetchLiveGoldRates(force = false) {
+  const now = Date.now();
+  if (!force && goldRateCache.data && now - goldRateCache.fetchedAt < GOLD_CACHE_MS) {
+    return goldRateCache.data;
+  }
+
+  const [xauRes, fxRes] = await Promise.all([
+    fetch('https://api.gold-api.com/price/XAU', { signal: AbortSignal.timeout(5000) }),
+    fetch('https://open.er-api.com/v6/latest/USD', { signal: AbortSignal.timeout(5000) }),
+  ]);
+  if (!xauRes.ok || !fxRes.ok) {
+    throw new Error('Live bullion feed temporarily unavailable');
+  }
+  const xauJson = await xauRes.json();
+  const fxJson = await fxRes.json();
+  const xauUsd = Number(xauJson?.price);
+  const usdInr = Number(fxJson?.rates?.INR);
+  if (!xauUsd || !usdInr) {
+    throw new Error('Invalid bullion/FX payload');
+  }
+
+  const rate24k = Math.round((xauUsd * usdInr) / 31.1034768);
+  const rate22k = Math.round(rate24k * (22 / 24));
+  const rate18k = Math.round(rate24k * (18 / 24));
+  const lastUpdated = new Date().toLocaleString('en-IN', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Asia/Kolkata',
+  });
+
+  const payload = {
+    rate24k,
+    rate22k,
+    rate18k,
+    xauUsd: Number(xauUsd.toFixed(2)),
+    usdInr: Number(usdInr.toFixed(2)),
+    lastUpdated: `${lastUpdated} IST`,
+    source: 'Live Spot (XAU/USD + FX)',
+  };
+
+  goldRateCache = { fetchedAt: now, data: payload };
+  return payload;
+}
+
+app.get('/api/gold/rates', async (req, res) => {
   const db = readDb();
-  res.json(db.gold.rates);
+  const force = req.query.refresh === '1';
+  try {
+    const live = await fetchLiveGoldRates(force);
+    db.gold.rates = { ...db.gold.rates, ...live };
+    writeDb(db);
+    return res.json(db.gold.rates);
+  } catch {
+    return res.json(db.gold.rates);
+  }
 });
 
 app.put('/api/gold/rates', requireAdmin, (req, res) => {

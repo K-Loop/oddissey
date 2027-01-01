@@ -1,12 +1,33 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import { HiArrowRight, HiTrendingUp } from 'react-icons/hi';
 import { RiShieldCheckLine } from 'react-icons/ri';
 import heroGoldImg from '../assets/hero-gold.jpg';
 
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
 export default function Hero({ onValuationClick }) {
   const heroRef = useRef(null);
+  const [rates, setRates] = useState({
+    rate24k: 7420,
+    rate22k: 6800,
+    rate18k: 5565,
+    source: 'Live Spot',
+  });
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_BASE}/api/gold/rates`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (active && data?.rate24k) setRates(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -122,25 +143,30 @@ export default function Hero({ onValuationClick }) {
                 </span>
                 <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#E5C46B] px-2.5 py-0.5 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/30">
                   <HiTrendingUp className="w-3.5 h-3.5" />
-                  Demo
+                  Live
                 </span>
               </div>
 
               <div className="mt-4">
                 <p className="text-xs text-[#B8B8B8]">24K Pure Gold (999.9)</p>
                 <p className="font-['Cormorant_Garamond',serif] text-4xl font-bold text-white mt-1">
-                  ₹ 7,420 <span className="text-base font-sans font-normal text-[#A7A9AC]">/ gm</span>
+                  ₹ {Number(rates.rate24k).toLocaleString('en-IN')}{' '}
+                  <span className="text-base font-sans font-normal text-[#A7A9AC]">/ gm</span>
                 </p>
               </div>
 
               <div className="mt-4 grid grid-cols-2 gap-3 pt-4 border-t border-[#C0C0C0]/15 text-xs">
                 <div className="p-2.5 rounded-xl bg-[#171717] border border-[#C0C0C0]/15">
                   <span className="block text-[#A7A9AC]">22K (916)</span>
-                  <span className="block text-[#E5E4E2] font-semibold mt-0.5">₹ 6,800 / gm</span>
+                  <span className="block text-[#E5E4E2] font-semibold mt-0.5">
+                    ₹ {Number(rates.rate22k).toLocaleString('en-IN')} / gm
+                  </span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-[#171717] border border-[#C0C0C0]/15">
                   <span className="block text-[#A7A9AC]">18K (750)</span>
-                  <span className="block text-[#E5E4E2] font-semibold mt-0.5">₹ 5,565 / gm</span>
+                  <span className="block text-[#E5E4E2] font-semibold mt-0.5">
+                    ₹ {Number(rates.rate18k).toLocaleString('en-IN')} / gm
+                  </span>
                 </div>
               </div>
 

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { FaSave, FaSearch, FaTrash, FaWhatsapp } from 'react-icons/fa';
+import { FaSave, FaSearch, FaSync, FaTrash, FaWhatsapp } from 'react-icons/fa';
 import { apiRequest } from '../api/client';
 import BranchManagerCard from './BranchManagerCard';
 
@@ -94,6 +94,16 @@ export default function GoldAdminTab({ token, onToast }) {
     }
   };
 
+  const syncLiveRates = async () => {
+    try {
+      const updated = await apiRequest('/api/gold/rates?refresh=1');
+      setRates(updated);
+      onToast('Synced live XAU/USD + INR gold rates');
+    } catch (err) {
+      onToast(err.message, true);
+    }
+  };
+
   const deleteBranch = async (id) => {
     try {
       await apiRequest(`/api/gold/branches/${id}`, { method: 'DELETE', token });
@@ -117,13 +127,23 @@ export default function GoldAdminTab({ token, onToast }) {
               Changes here sync directly to the Oddissey Gold Hero &amp; Calculator.
             </p>
           </div>
-          <button
-            type="submit"
-            className="self-start inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#E5C46B] text-[#050505] text-xs font-semibold cursor-pointer"
-          >
-            <FaSave className="w-3.5 h-3.5" />
-            <span>Publish Rates</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={syncLiveRates}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#171717] border border-[#D4AF37]/40 text-[#E5C46B] text-xs font-semibold cursor-pointer hover:border-[#D4AF37]"
+            >
+              <FaSync className="w-3 h-3" />
+              <span>Sync Live Rate</span>
+            </button>
+            <button
+              type="submit"
+              className="self-start inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#E5C46B] text-[#050505] text-xs font-semibold cursor-pointer"
+            >
+              <FaSave className="w-3.5 h-3.5" />
+              <span>Publish Rates</span>
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 text-xs">

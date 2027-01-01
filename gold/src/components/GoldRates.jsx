@@ -1,18 +1,41 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { HiOutlineCalculator, HiOutlineInformationCircle, HiTrendingUp } from 'react-icons/hi';
+import { HiOutlineCalculator, HiOutlineInformationCircle, HiRefresh, HiTrendingUp } from 'react-icons/hi';
+
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 const DEFAULT_RATES = {
   rate24k: 7420,
   rate22k: 6800,
   rate18k: 5565,
-  lastUpdated: 'Today, 10:30 AM IST (Sample)',
+  lastUpdated: 'Syncing live rate...',
+  source: 'Live Spot (XAU/USD + FX)',
 };
 
 export default function GoldRates() {
-  const liveRates = DEFAULT_RATES;
+  const [liveRates, setLiveRates] = useState(DEFAULT_RATES);
+  const [refreshing, setRefreshing] = useState(false);
   const [selectedKarat, setSelectedKarat] = useState('22K');
   const [grams, setGrams] = useState(25);
+
+  const fetchRates = useCallback(async (force = false) => {
+    setRefreshing(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/gold/rates${force ? '?refresh=1' : ''}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.rate24k) setLiveRates(data);
+      }
+    } catch {
+      // Keep fallback
+    } finally {
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchRates(false);
+  }, [fetchRates]);
 
   const DEMO_RATES = [
     {
@@ -61,17 +84,26 @@ export default function GoldRates() {
             <div>
               <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.26em] text-[#D4AF37] mb-2">
                 <HiTrendingUp className="w-4 h-4 animate-pulse" />
-                <span>Gold Rates Today (Demo Values)</span>
+                <span>Live Gold Rates Today ({liveRates.source || 'Spot Benchmark'})</span>
               </div>
               <h2 className="font-['Cormorant_Garamond',serif] text-3xl sm:text-4xl font-semibold text-white">
-                Indicative Bullion &amp; Jewellery Rates
+                Live Bullion &amp; Jewellery Rates
               </h2>
             </div>
 
-            <div className="text-left md:text-right">
+            <div className="flex flex-wrap items-center gap-3 text-left md:text-right">
               <span className="inline-block px-3 py-1 rounded-full bg-[#171717] border border-[#C0C0C0]/25 text-xs text-[#E5E4E2]">
                 Last Updated: {liveRates.lastUpdated}
               </span>
+              <button
+                type="button"
+                onClick={() => fetchRates(true)}
+                disabled={refreshing}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#171717] border border-[#D4AF37]/40 text-xs text-[#E5C46B] hover:border-[#D4AF37] cursor-pointer disabled:opacity-60"
+              >
+                <HiRefresh className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                <span>{refreshing ? 'Syncing...' : 'Refresh Live'}</span>
+              </button>
             </div>
           </div>
 
