@@ -12,6 +12,14 @@ function getDivisionHref(target) {
     }
   }
 
+  const envMap = {
+    intro: import.meta.env.VITE_MAIN_URL,
+    salon: import.meta.env.VITE_SALON_URL,
+    gold: import.meta.env.VITE_GOLD_URL,
+    tech: import.meta.env.VITE_TECH_URL,
+  };
+  if (envMap[target]) return envMap[target];
+
   return target === 'intro' ? '/' : `/${target}/`;
 }
 

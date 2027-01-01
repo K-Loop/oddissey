@@ -1,21 +1,27 @@
+import 'dotenv/config';
 import cors from 'cors';
 import express from 'express';
 import multer from 'multer';
 import sharp from 'sharp';
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DB_PATH = resolve(__dirname, 'data', 'db.json');
 const UPLOADS_DIR = resolve(__dirname, 'uploads');
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 7666;
 const ADMIN_PASSCODE = process.env.ADMIN_PASSCODE || 'oddissey2026';
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || 'oddissey-admin-session-token';
-const MAX_STORAGE_BYTES = 3 * 1024 * 1024 * 1024; // 3 GB hard limit
+const MAX_STORAGE_BYTES = (Number(process.env.MAX_STORAGE_GB) || 3) * 1024 * 1024 * 1024; // 3 GB hard limit
 
 if (!existsSync(UPLOADS_DIR)) {
   mkdirSync(UPLOADS_DIR, { recursive: true });
+}
+try {
+  chmodSync(UPLOADS_DIR, 0o777);
+} catch {
+  // Ignore chmod errors on Windows
 }
 
 const app = express();
@@ -192,7 +198,13 @@ app.post('/api/upload', requireAdmin, upload.single('image'), async (req, res) =
     }
 
     const filename = `img-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}.webp`;
-    writeFileSync(resolve(UPLOADS_DIR, filename), webpBuffer);
+    const dest = resolve(UPLOADS_DIR, filename);
+    writeFileSync(dest, webpBuffer);
+    try {
+      chmodSync(dest, 0o666);
+    } catch {
+      // Ignore chmod errors on Windows
+    }
 
     return res.status(201).json({
       ok: true,
@@ -467,6 +479,7 @@ app.post('/api/tech/products', requireAdmin, (req, res) => {
     brand: req.body.brand || 'Oddissey Tech',
     spec: req.body.spec || '',
     priceValue: Number(req.body.priceValue) || 0,
+    image: req.body.image || '',
     warranty: req.body.warranty || '1-Year Warranty',
     badge: req.body.badge || 'New',
     inStock: req.body.inStock !== false,

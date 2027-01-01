@@ -31,7 +31,7 @@ export default function App() {
   }, []);
 
   const refreshStorage = useCallback(async () => {
-    const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
     try {
       const res = await fetch(`${apiBase}/api/storage`);
       if (res.ok) {

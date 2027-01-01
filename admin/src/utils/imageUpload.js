@@ -1,6 +1,6 @@
 export const MAX_STORAGE_BYTES = 3 * 1024 * 1024 * 1024; // 3 GB
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 export function formatStorageSize(bytes = 0) {
   if (bytes < 1024) return `${bytes} B`;
@@ -63,13 +63,15 @@ async function compressImageInBrowserToWebp(file) {
 export async function uploadAndCompressToWebp(file, token) {
   if (!file) throw new Error('No file selected');
 
+  const authToken = token || (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('oddissey_admin_token') : '');
+
   // 1. Try live Express + sharp backend if running
   try {
     const formData = new FormData();
     formData.append('image', file);
     const res = await fetch(`${API_BASE}/api/upload`, {
       method: 'POST',
-      headers: token ? { 'x-admin-token': token } : {},
+      headers: authToken ? { 'x-admin-token': authToken } : {},
       body: formData,
     });
     if (res.ok) {
@@ -109,12 +111,13 @@ export async function uploadAndCompressToWebp(file, token) {
 export async function deleteUploadedFileIfBackend(imageUrl, token) {
   if (!imageUrl || typeof imageUrl !== 'string') return;
   if (!imageUrl.includes('/uploads/')) return;
+  const authToken = token || (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('oddissey_admin_token') : '');
   try {
     await fetch(`${API_BASE}/api/upload`, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',
-        ...(token ? { 'x-admin-token': token } : {}),
+        ...(authToken ? { 'x-admin-token': authToken } : {}),
       },
       body: JSON.stringify({ url: imageUrl }),
     });

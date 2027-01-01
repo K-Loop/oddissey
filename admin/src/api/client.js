@@ -1,6 +1,7 @@
 const STORAGE_KEY = 'oddissey_admin_demo_db_v2';
 const ADMIN_PASSCODE = 'oddissey2026';
 const ADMIN_TOKEN = 'oddissey-demo-session-token';
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 const INITIAL_DB = {
   salon: {
@@ -258,7 +259,32 @@ function matchesQuery(item, q, fields) {
   return fields.some((f) => String(item[f] || '').toLowerCase().includes(needle));
 }
 
-export async function apiRequest(path, { method = 'GET', body } = {}) {
+export async function apiRequest(path, { method = 'GET', body, token } = {}) {
+  const authToken = token || (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('oddissey_admin_token') : '');
+  if (API_BASE || typeof window !== 'undefined') {
+    const url = API_BASE ? `${API_BASE}${path}` : path;
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: {
+          ...(body ? { 'Content-Type': 'application/json' } : {}),
+          ...(authToken ? { 'x-admin-token': authToken } : {}),
+        },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `Request failed (${res.status})`);
+      }
+      return data;
+    } catch (err) {
+      if (err.message && (err.message.includes('Invalid') || err.message.includes('Unauthorized') || err.message.includes('limit'))) {
+        throw err;
+      }
+      // Fall back to local demo store if backend is unreachable
+    }
+  }
+
   const [pathname, queryStr = ''] = path.split('?');
   const params = new URLSearchParams(queryStr);
   const db = readDb();
